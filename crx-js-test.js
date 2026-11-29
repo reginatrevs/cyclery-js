@@ -1295,11 +1295,11 @@ function crxInitHeroLink() {
 }
 
 /* ───────────────────────────────────────────────────
-   7. SALE / BLACK FRIDAY TAGS (product cards + product pages)
+   7. SALE / CYBER MONDAY TAGS (product cards + product pages)
    Only products listed below get a custom tag. Everything else
    keeps Lightspeed's normal "Sale" badge.
    Works anywhere a product card shows: homepage featured products,
-   categories, search, the Black Friday page.
+   categories, search, the Cyber Monday page.
    Dates are Toronto time. To preview a tag before its start date,
    add ?crxbf=preview to the page URL (only you see it).
    ─────────────────────────────────────────────────── */
@@ -1314,12 +1314,12 @@ function crxInitSaleBadges() {
              crossed-out price; if there isn't one, no tag shows). */
   var TAGS = [
     /* Bont demo for Vince: on now */
-    { slug: "bont-riot-g-mtb-shoe",     label: "Black Friday −{pct}%", start: "2026-11-17T00:00:00-05:00", end: BF_END },
-    { slug: "bont-riot-24-road-shoe",   label: "Black Friday −{pct}%", start: "2026-11-17T00:00:00-05:00", end: BF_END },
-    { slug: "bont-vaypor-sl-road-shoe", label: "Black Friday −{pct}%", start: "2026-11-17T00:00:00-05:00", end: BF_END }
+    { slug: "bont-riot-g-mtb-shoe",     label: "Cyber Monday −{pct}%", start: "2026-11-17T00:00:00-05:00", end: BF_END },
+    { slug: "bont-riot-24-road-shoe",   label: "Cyber Monday −{pct}%", start: "2026-11-17T00:00:00-05:00", end: BF_END },
+    { slug: "bont-vaypor-sl-road-shoe", label: "Cyber Monday −{pct}%", start: "2026-11-17T00:00:00-05:00", end: BF_END }
 
-    /* Black Friday products: add one line per product, e.g.
-    ,{ slug: "wahoo-kickr-core-2-w-zwift-cogo", label: "Black Friday −{pct}%", start: BF_START, end: BF_END } */
+    /* Cyber Monday products: add one line per product, e.g.
+    ,{ slug: "wahoo-kickr-core-2-w-zwift-cogo", label: "Cyber Monday −{pct}%", start: BF_START, end: BF_END } */
   ];
 
   /* Special-order note: replaces Lightspeed's plain "On backorder" text
@@ -1343,12 +1343,12 @@ function crxInitSaleBadges() {
     { slug: "enve-melee-frameset",                              one: false, sold: false }, /* 52, 54, 56 */
     { slug: "open-up-frameset",                                 one: true,  sold: false }  /* XL */
   ];
-  window.CRX_DOOR_CRASHERS = DOOR_CRASHERS; /* shared with the Black Friday page */
+  window.CRX_DOOR_CRASHERS = DOOR_CRASHERS; /* shared with the Cyber Monday page */
 
   var DC_START = "2026-11-17T00:00:00-05:00";
-  var DC_LABEL = "Black Friday · Only 1 · Final sale";
-  var DC_LABEL_FEW = "Black Friday · Final sale";
-  var DC_NOTE = "Black Friday · Final sale. Limited stock. No returns, refunds or exchanges.";
+  var DC_LABEL = "Cyber Monday · Only 1 · Final sale";
+  var DC_LABEL_FEW = "Cyber Monday · Final sale";
+  var DC_NOTE = "Cyber Monday · Final sale. Limited stock. No returns, refunds or exchanges.";
 
   var preview = /[?&]crxbf=preview/.test(location.search);
   var now = Date.now();
@@ -1371,7 +1371,7 @@ function crxInitSaleBadges() {
       if (d.slug && d.slug === slug && live(DC_START, BF_END)) {
         if (d.sold) return { text: "Sold", sold: true };
         var w0 = num(oldEl), i0 = num(newEl), dp = w0 && i0 && i0 < w0 ? Math.round((1 - i0 / w0) * 100) : 0;
-        return { text: "Black Friday" + (dp > 20 ? " −" + dp + "%" : "") + (d.one ? " · Only 1" : " · Final sale"), sold: false };
+        return { text: "Cyber Monday" + (dp > 20 ? " −" + dp + "%" : "") + (d.one ? " · Only 1" : " · Final sale"), sold: false };
       }
     }
     for (i = 0; i < TAGS.length; i++) {
@@ -1450,7 +1450,7 @@ function crxInitSaleBadges() {
   var SHIP_SOON = {
     slugs: ["wahoo-kickr-core-2-w-11s-cassette", "wahoo-kickr-v6-w-zwift-click-and-cog"],
     stock: "Available · Ships in 2–3 business days",
-    text: "Ready for pickup or shipped in 2–3 business days. Black Friday items are final sale.",
+    text: "Ready for pickup or shipped in 2–3 business days. Cyber Monday items are final sale.",
     end: BF_END
   };
   function doShipSoon() {
@@ -1599,7 +1599,7 @@ function crxInitProductRows() {
       mount: ".crx-hp-dc-mount",
       source: "",                       /* e.g. "/black-friday/door-crashers/" once the category exists */
       match: /.*/,
-      kicker: "Black Friday Sale",
+      kicker: "Cyber Monday Sale",
       title: "One-off frames & bikes",
       sub: "When it's gone, it's gone. We ship across Canada.",
       cta: { text: "See all door crashers", url: "" }
@@ -1708,13 +1708,13 @@ function crxInitProductRows() {
 
 
 /* ───────────────────────────────────────────────────
-   9. BLACK FRIDAY  (homepage takeover + landing page)
+   9. CYBER MONDAY  (homepage takeover + landing page)
    Turns on by itself Nov 20 at 12:00 am (Toronto) and off Dec 1.
    Nothing to paste on the homepage on Friday: the code adds the
-   Black Friday hero and tiles and hides the normal hero.
+   Cyber Monday hero and tiles and hides the normal hero.
 
    Landing page: eCom > Content > Pages > new page
-     Title: Black Friday 2026   ·   URL: black-friday-2026
+     Title: Cyber Monday 2026   ·   URL: black-friday-2026
      Content (HTML view):  <div class="crx-bfp-mount"></div>
    Before Nov 20 the page shows a "starts Friday" teaser
    (with the Bont deal, which is already on).
@@ -1735,18 +1735,18 @@ function crxInitBlackFriday() {
   var PAGE = "/service/black-friday-2026/";
   var CDN = "https://cdn.shoplightspeed.com/shops/635245/files/";
 
-  /* ── Edit these: the sections of the Black Friday page, in order ──
+  /* ── Edit these: the sections of the Cyber Monday page, in order ──
      sources = category/brand pages to pull products from
      slugs   = exact products (used for door crashers)
      keep    = only keep products whose name matches (optional)
      skip    = drop products whose link matches (optional)
-     tag     = true: cards get "Black Friday −X%"  ·  false: no tag (Wahoo) */
+     tag     = true: cards get "Cyber Monday −X%"  ·  false: no tag (Wahoo) */
   var SECTIONS = [
     { id: "door-crashers", title: "Door crashers", label: "One-off frames & bikes", sub: "Only one of each.",
       slugs: (window.CRX_DOOR_CRASHERS || []).map(function (d) { return d.slug; }).filter(Boolean), tag: "dc" },
     { id: "bont", title: "Bont shoes", sub: "Every size, Standard and Wide.\nNot on the shelf? Special-order it by Nov 30.",
       sources: ["/brands/bont-cycling/"], tag: true, early: true },
-    { id: "wahoo", title: "Wahoo trainers & computers", nav: "Wahoo", sub: "KICKR trainers and ELEMNT computers at Black Friday prices.",
+    { id: "wahoo", title: "Wahoo trainers & computers", nav: "Wahoo", sub: "KICKR trainers and ELEMNT computers at Cyber Monday prices.",
       sources: ["/brands/wahoo/"], keep: /kickr|elemnt|bolt|roam|rollr|\bace\b/i,
       drop: /freehub|feet|floor mat/i, tag: true, saleOnly: true },
     { id: "ski", title: "Nordic ski", sub: "Skis, boots and poles at 20% off or more.",
@@ -1754,17 +1754,17 @@ function crxInitBlackFriday() {
       promo: true },
     { id: "bikes", title: "Bikes, frames & wheels", nav: "Bikes & frames", sub: "Complete bikes, framesets and wheels.",
       sources: ["/sale/bikes-and-wheels/", "/sale/framesets/"], min: 0.15, tag: true },
-    { id: "helmets", title: "Helmets", sub: "Black Friday prices on helmets from POC, Specialized, Kask and more.",
+    { id: "helmets", title: "Helmets", sub: "Cyber Monday prices on helmets from POC, Specialized, Kask and more.",
       sources: ["/sale/helmets/", "/sale/poc-helmet-clearance/"], tag: true },
     { id: "clothing", title: "Clothing", sub: "Men's and women's kit, base layers and winter gear.",
       sources: ["/sale/mens-clothing/", "/sale/womens-clothing/"], tag: true },
-    { id: "shoes", title: "Cycling shoes", sub: "Road and mountain shoes at Black Friday prices.",
+    { id: "shoes", title: "Cycling shoes", sub: "Road and mountain shoes at Cyber Monday prices.",
       sources: ["/sale/shoes/"], skip: /^bont-/, tag: true }
   ];
 
   /* Homepage tiles (shown under the door crashers / Bont rows) */
   var TILES = [
-    { tag: "Black Friday prices", big: "Wahoo", line: "KICKR trainers & ELEMNT computers.", cta: "Shop Wahoo →", url: PAGE + "#wahoo",
+    { tag: "Cyber Monday prices", big: "Wahoo", line: "KICKR trainers & ELEMNT computers.", cta: "Shop Wahoo →", url: PAGE + "#wahoo",
       img: CDN + "78452444/wahoo.png" },
     { tag: "Early season ski", big: "−30%", line: "Full ski packages. 20% off any 2 of the 3.", cta: "How it works →", url: PAGE + "#ski",
       img: CDN + "27159581/1200x1200x1/ski.jpg" },
@@ -2008,10 +2008,10 @@ function crxInitBlackFriday() {
     var badge = "", cls = "prod-card";
     if (tag === "dc" && DC[slug]) {
       var dcp = old > now ? Math.round((1 - now / old) * 100) : 0;
-      badge = DC[slug].sold ? "Sold" : "Black Friday" + (dcp > 20 ? " −" + dcp + "%" : "") + (DC[slug].one ? " · Only 1" : " · Final sale");
+      badge = DC[slug].sold ? "Sold" : "Cyber Monday" + (dcp > 20 ? " −" + dcp + "%" : "") + (DC[slug].one ? " · Only 1" : " · Final sale");
       cls += DC[slug].sold ? "" : " crx-bf-card";
     } else if (tag && old > now) {
-      badge = tag === "plain" ? "Black Friday" : "Black Friday −" + Math.round((1 - now / old) * 100) + "%";
+      badge = tag === "plain" ? "Cyber Monday" : "Cyber Monday −" + Math.round((1 - now / old) * 100) + "%";
       cls += " crx-bf-card";
     }
     return '<div class="' + cls + '">' +
@@ -2066,10 +2066,10 @@ function crxInitBlackFriday() {
       ? '<p class="crx-bf-lead">In store and online.</p>' +
         '<div class="crx-bf-btns"><a class="crx-bf-btn crx-bf-btn--neon" href="' + PAGE + '">Shop the deals</a>' +
         '<a class="crx-bf-btn crx-bf-btn--ghost" href="' + PAGE + '#door-crashers">Door crashers</a></div>'
-      : '<p class="crx-bf-lead">Friday, November 20.</p>' +
+      : '<p class="crx-bf-lead">Monday, November 30.</p>' +
         '<div class="crx-bf-count" data-crx-bf-count></div>';
     return '<section class="crx-bf crx-bf-hero' + (onPage ? "" : " crx-bf-hero--home") + '"><div class="crx-bf-hero__img" style="background-image:url(' + HERO_IMG + ')"></div><div class="crx-bf-hero__fade"></div>' +
-      '<div class="crx-bf-hero__in"><div><div class="crx-l crx-bf-kick">Nov 20–30 · All final sale</div><h1 class="crx-d">Black<br>Friday.</h1>' + body + "</div>" +
+      '<div class="crx-bf-hero__in"><div><div class="crx-l crx-bf-kick">Nov 20–30 · All final sale</div><h1 class="crx-d">Cyber<br>Monday.</h1>' + body + "</div>" +
       (onPage ? '<div class="crx-bf-sl"><div class="crx-bf-sl__band crx-l"><span>Start list</span><span>' + SECTIONS.length + " categories</span></div><ol>" + startList + "</ol></div>" : "") +
       "</div></section>";
   }
@@ -2106,8 +2106,8 @@ function crxInitBlackFriday() {
       '<div class="crx-bf crx-bfp">' +
       '<header class="crx-bfp-head"><div class="crx-bfp-head__in">' +
         '<div class="crx-l crx-bfp-kick">Nov 20–30 · In store &amp; online</div>' +
-        '<h1 class="crx-d">Black Friday</h1>' +
-        '<p class="crx-bfp-lead">All Black Friday items are final sale.</p>' +
+        '<h1 class="crx-d">Cyber Monday</h1>' +
+        '<p class="crx-bfp-lead">All Cyber Monday items are final sale.</p>' +
       '</div></header>' +
       '<nav class="crx-bfp-jump"><div class="crx-bfp-jump__in">' + secs.map(function (s) {
         return '<a href="#' + s.id + '">' + esc(s.nav || s.title) + '<span data-crx-bf-up="' + s.id + '"></span></a>'; }).join("") + "</div></nav>" +
@@ -2119,7 +2119,7 @@ function crxInitBlackFriday() {
 
           '<div class="crx-bfp-grid"></div></section>';
       }).join("") +
-      '<div class="crx-bfp-foot">All sale and Black Friday items are final sale. Free pickup at 1115 Bank Street, Ottawa, or we ship across Canada. ' +
+      '<div class="crx-bfp-foot">All sale and Cyber Monday items are final sale. Free pickup at 1115 Bank Street, Ottawa, or we ship across Canada. ' +
       'Questions? <a href="mailto:sales@thecyclery.ca">sales@thecyclery.ca</a> · (613) 730-2856</div></div>';
     var cd = pageMount.querySelector("[data-crx-bf-count]");
     if (cd) countdown(cd);
@@ -2139,7 +2139,7 @@ function crxInitBlackFriday() {
         var n = items.length;
         var up = 0;
         items.forEach(function (p) { var o = p.price.price_old, v = p.price.price; if (o > v) up = Math.max(up, Math.round((1 - v / o) * 100)); });
-        var upTxt = s.label ? s.label + (up > 20 ? " · Up to " + up + "% off" : "") : up ? "Up to " + up + "% off" : s.tag === false ? "Black Friday prices" : "";
+        var upTxt = s.label ? s.label + (up > 20 ? " · Up to " + up + "% off" : "") : up ? "Up to " + up + "% off" : s.tag === false ? "Cyber Monday prices" : "";
         var u1 = pageMount.querySelector('[data-crx-bf-up="' + s.id + '"]'); if (u1) u1.textContent = up ? " −" + up + "%" : "";
         var u2 = sec.querySelector("[data-crx-bf-up2]"); if (upTxt) u2.textContent = upTxt; else u2.remove();
         sec.querySelector("[data-crx-bf-n2]").textContent = n ? n + (n === 1 ? " item" : " items") : "";
@@ -2177,13 +2177,13 @@ function crxInitBlackFriday() {
     }
   }
   if (live && !pageMount) {
-    var KEY = "crxBFmap1", cached = null;
+    var KEY = "crxBFmap2", cached = null;
     try { cached = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) {}
     var ready = cached && Date.now() - cached.t < 30 * 60 * 1000 ? Promise.resolve(cached.m) :
       Promise.all(SECTIONS.filter(function (s) { return s.tag && s.tag !== "dc"; }).map(function (s) {
         return loadSection(s).then(function (items) { return items.map(function (p) {
           var o = p.price.price_old, n = p.price.price;
-          return [slugOf(p.url), !(o > n) ? "" : s.tag === "plain" ? "Black Friday" : "Black Friday −" + Math.round((1 - n / o) * 100) + "%"];
+          return [slugOf(p.url), !(o > n) ? "" : s.tag === "plain" ? "Cyber Monday" : "Cyber Monday −" + Math.round((1 - n / o) * 100) + "%"];
         }); });
       })).then(function (lists) {
         var m = {}; lists.forEach(function (l) { l.forEach(function (x) { if (x[1]) m[x[0]] = x[1]; }); });
@@ -2197,12 +2197,12 @@ function crxInitBlackFriday() {
     });
   }
 
-  /* ── announcement bar: neon + Black Friday text while live ── */
+  /* ── announcement bar: neon + Cyber Monday text while live ── */
   if (live) {
     var bar = document.querySelector(".main-header__top-section");
     var msg = bar && bar.querySelector(".main-header__nav-grid > div");
     if (bar) { bar.style.background = "#E4FF3A"; bar.style.color = "#000"; Array.prototype.forEach.call(bar.querySelectorAll("a"), function (a) { a.style.color = "#000"; }); }
-    if (msg) { msg.textContent = "BLACK FRIDAY · NOV 20–30 · SHOP THE DEALS →"; msg.style.fontWeight = "800"; msg.style.letterSpacing = ".06em"; }
+    if (msg) { msg.textContent = "CYBER MONDAY · NOV 20–30 · SHOP THE DEALS →"; msg.style.fontWeight = "800"; msg.style.letterSpacing = ".06em"; }
   }
 
   /* ── homepage rows (Bont): header link + special-order card, once the row has loaded ── */
@@ -2221,7 +2221,7 @@ function crxInitBlackFriday() {
   }
   if (isHome) { var pb = 0, pbt = setInterval(function () { if (polishBont() || ++pb > 40) clearInterval(pbt); }, 250); }
 
-  /* ── homepage: Black Friday hero now (countdown), the rest from Nov 20 ── */
+  /* ── homepage: Cyber Monday hero now (countdown), the rest from Nov 20 ── */
   if (isHome) {
     var slide = document.querySelector(".hero-slideshow");
     var hero = slide && (slide.closest("section") || slide);
