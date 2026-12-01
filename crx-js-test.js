@@ -1711,6 +1711,8 @@ function crxInitProductRows() {
 
 
 
+
+
 /* ───────────────────────────────────────────────────
    9. CYBER MONDAY  (homepage takeover + landing page)
    Turns on by itself Nov 20 at 12:00 am (Toronto) and off Dec 1.
@@ -1776,6 +1778,10 @@ function crxInitBlackFriday() {
       img: CDN + "31781707/1200x1200x1/clothing.jpg", up: "clothing" }
   ];
 
+  /* Homepage hero after the sale (Dec 1 on) */
+  var WINTER = { img: CDN + "27159581/1600x900x1/ski.jpg", kicker: "Winter at The Cyclery", title: "Ski season<br>is here.",
+    lead: "Nordic skis, boots and poles, plus ski wax service in store.", cta: "Shop Nordic", url: "/ski/", cta2: "Gift cards", url2: "/giftcard/" };
+
   /* Full-price product push between the door crashers and the tiles (no discount) */
   var PUSH = { url: "/zwift-ride-v2-with-kickr-core-2.html", img: CDN + "78498102/800x800x2/zwift-ride.jpg",
     tag: "In stock now", title: "Zwift Ride", sub: "with KICKR Core 2",
@@ -1797,7 +1803,7 @@ function crxInitBlackFriday() {
   /* ── styles ── */
   if (!live && !document.getElementById("crx-bf-post-css")) {
     var pc = document.createElement("style"); pc.id = "crx-bf-post-css";
-    pc.textContent = "html body .crx-bf,html body .crx-bfp{--neon:#A41314!important}.crx-bfp-head .crx-l,.crx-bfp-head .crx-bfp-lead,.crx-bfp-head .crx-d{color:#fff!important}.crx-bfp-head,.crx-bf-btn--neon,.crx-bfp-promo__t--neon,.crx-bf-tile .crx-l,.crx-bf-push .crx-l{color:#fff!important}" +
+    pc.textContent = ".crx-bf-hero--winter .crx-bf-hero__img{filter:none;background-size:cover;background-position:center}.crx-bf-push a{text-align:left}html body .crx-bf,html body .crx-bfp{--neon:#A41314!important}.crx-bfp-head .crx-l,.crx-bfp-head .crx-bfp-lead,.crx-bfp-head .crx-d{color:#fff!important}.crx-bfp-head,.crx-bf-btn--neon,.crx-bfp-promo__t--neon,.crx-bf-tile .crx-l,.crx-bf-push .crx-l{color:#fff!important}" +
       ".crx-bfp-up{background:#A41314!important;color:#fff!important}.crx-hpr .crx-hpr__kicker{background:#A41314!important;color:#fff!important}.crx-hpr-info .crx-l{color:#fff!important}";
     document.head.appendChild(pc);
   }
@@ -2255,7 +2261,35 @@ function crxInitBlackFriday() {
       var cdh = document.querySelector(".crx-bf-hero--home [data-crx-bf-count]");
       if (cdh) countdown(cdh);
     }
-    var bfHero = document.querySelector(".crx-bf-deals") || document.querySelector(".crx-bf-hero--home") || (!live && hero);
+    /* after the sale: winter hero, storage + nordic tiles, Zwift Ride, brands, door crashers, then Lightspeed's own sections */
+    if (!live && hero) {
+      hero.insertAdjacentHTML("beforebegin",
+        '<section class="crx-bf crx-bf-hero crx-bf-hero--home crx-bf-hero--winter"><div class="crx-bf-hero__img" style="background-image:url(' + WINTER.img + ')"></div><div class="crx-bf-hero__fade"></div>' +
+        '<div class="crx-bf-hero__in"><div><div class="crx-l crx-bf-kick">' + esc(WINTER.kicker) + '</div><h1 class="crx-d">' + WINTER.title + '</h1>' +
+        '<p class="crx-bf-lead">' + esc(WINTER.lead) + '</p><div class="crx-bf-btns">' +
+        '<a class="crx-bf-btn crx-bf-btn--neon" href="' + WINTER.url + '">' + esc(WINTER.cta) + '</a>' +
+        '<a class="crx-bf-btn crx-bf-btn--ghost" href="' + WINTER.url2 + '">' + esc(WINTER.cta2) + '</a></div></div></div></section>');
+      hero.style.display = "none";
+      var lr = document.querySelector(".crx-lrfs-mount"), br = document.querySelector(".crx-homebike-alt-b-mount"), bo = document.querySelector(".crx-hp-bont-mount");
+      if (bo) bo.style.display = "none";
+      if (lr && br) lr.parentNode.insertBefore(br, lr.nextSibling);
+      if (lr && PUSH) lr.insertAdjacentHTML("afterend", '<section class="crx-bf crx-bf-push"><a href="' + PUSH.url + '"><span class="crx-bf-push__img" style="background-image:url(' + PUSH.img + ')"></span>' +
+          '<span class="crx-bf-push__body"><span class="crx-l">' + esc(PUSH.tag) + '</span><span class="crx-bf-push__t">' + esc(PUSH.title) + '<small>' + esc(PUSH.sub) + '</small></span>' +
+          '<span class="crx-bf-push__line">' + esc(PUSH.line) + '</span><span class="crx-bf-push__p">' + esc(PUSH.price) + '</span><span class="crx-bf-go">' + esc(PUSH.cta) + '</span></span></a></section>');
+      var dcAt = br || lr || hero;
+      dcAt.insertAdjacentHTML("afterend",
+        '<div class="crx-bf crx-bf-homedc"><section class="crx-hpr" id="crx-bf-home-dc"><div class="crx-hpr__head"><div>' +
+        '<p class="crx-hpr__kicker">One-off frames &amp; bikes<span data-crx-bf-dcup></span></p><h2 class="crx-hpr__title">Door crashers</h2>' +
+        '</div><a class="crx-hpr__all" href="' + PAGE + '#door-crashers">See all →</a></div><div class="crx-hpr__grid"></div></section></div>');
+      loadSection(SECTIONS[0]).then(function (items) {
+        var g = document.querySelector("#crx-bf-home-dc .crx-hpr__grid"), up = 0;
+        items.forEach(function (p) { var o = p.price.price_old, v = p.price.price; if (o > v) up = Math.max(up, Math.round((1 - v / o) * 100)); });
+        if (up > 20) document.querySelector("[data-crx-bf-dcup]").textContent = " · Up to " + up + "% off";
+        if (!items.length) { document.getElementById("crx-bf-home-dc").style.display = "none"; return; }
+        g.innerHTML = items.slice(0, 4).map(function (p) { return card(p, "dc"); }).join("");
+      });
+    }
+    var bfHero = live && (document.querySelector(".crx-bf-deals") || document.querySelector(".crx-bf-hero--home"));
     if (bfHero) {
       var dcs = SECTIONS[0];
       bfHero.insertAdjacentHTML("afterend",
