@@ -1590,9 +1590,9 @@ function crxInitProductRows() {
       mount: ".crx-hp-bont-mount",
       source: "/search/bont/",          /* page to pull cards from */
       match: /^bont-/,                  /* keep only product links starting with "bont-" */
-      kicker: "Up to 20% off",
+      kicker: "Special order any size",
       title: "Bont shoes",
-      sub: "Every size, Standard and Wide. Not on the shelf? Special-order it by Nov 30.",
+      sub: "Every size, Standard and Wide. Not on the shelf? We'll special-order your size.",
       cta: null                         /* no button: these are the only Bont shoes */
     },
     {
@@ -1707,6 +1707,10 @@ function crxInitProductRows() {
 
 
 
+
+
+
+
 /* ───────────────────────────────────────────────────
    9. CYBER MONDAY  (homepage takeover + landing page)
    Turns on by itself Nov 20 at 12:00 am (Toronto) and off Dec 1.
@@ -1744,7 +1748,7 @@ function crxInitBlackFriday() {
   var SECTIONS = [
     { id: "door-crashers", title: "Door crashers", label: "One-off frames & bikes", sub: "Only one of each.",
       slugs: (window.CRX_DOOR_CRASHERS || []).map(function (d) { return d.slug; }).filter(Boolean), tag: "dc" },
-    { id: "bont", title: "Bont shoes", sub: "Every size, Standard and Wide.\nNot on the shelf? Special-order it by Nov 30.",
+    { id: "bont", title: "Bont shoes", sub: "Every size, Standard and Wide.\nNot on the shelf? We'll special-order your size.",
       sources: ["/brands/bont-cycling/"], tag: true, early: true },
     { id: "wahoo", title: "Wahoo trainers & computers", nav: "Wahoo", sub: "KICKR trainers and ELEMNT computers at Cyber Monday prices.",
       sources: ["/brands/wahoo/"], keep: /kickr|elemnt|bolt|roam|rollr|\bace\b/i,
@@ -1791,6 +1795,12 @@ function crxInitBlackFriday() {
   (window.CRX_DOOR_CRASHERS || []).forEach(function (d) { if (d.slug) DC[d.slug] = d; });
 
   /* ── styles ── */
+  if (!live && !document.getElementById("crx-bf-post-css")) {
+    var pc = document.createElement("style"); pc.id = "crx-bf-post-css";
+    pc.textContent = "html body .crx-bf,html body .crx-bfp{--neon:#A41314!important}.crx-bfp-head .crx-l,.crx-bfp-head .crx-bfp-lead,.crx-bfp-head .crx-d{color:#fff!important}.crx-bfp-head,.crx-bf-btn--neon,.crx-bfp-promo__t--neon,.crx-bf-tile .crx-l,.crx-bf-push .crx-l{color:#fff!important}" +
+      ".crx-bfp-up{background:#A41314!important;color:#fff!important}.crx-hpr .crx-hpr__kicker{background:#A41314!important;color:#fff!important}.crx-hpr-info .crx-l{color:#fff!important}";
+    document.head.appendChild(pc);
+  }
   if (!document.getElementById("crx-bf-css")) {
     var css = document.createElement("style");
     css.id = "crx-bf-css";
@@ -2008,10 +2018,10 @@ function crxInitBlackFriday() {
     var badge = "", cls = "prod-card";
     if (tag === "dc" && DC[slug]) {
       var dcp = old > now ? Math.round((1 - now / old) * 100) : 0;
-      badge = DC[slug].sold ? "Sold" : "Cyber Monday" + (dcp > 20 ? " −" + dcp + "%" : "") + (DC[slug].one ? " · Only 1" : " · Final sale");
+      badge = DC[slug].sold ? "Sold" : (live ? "Cyber Monday" + (dcp > 20 ? " −" + dcp + "%" : "") : (dcp ? "−" + dcp + "%" : "Sale")) + (DC[slug].one ? " · Only 1" : " · Final sale");
       cls += DC[slug].sold ? "" : " crx-bf-card";
     } else if (tag && old > now) {
-      badge = tag === "plain" ? "Cyber Monday" : "Cyber Monday −" + Math.round((1 - now / old) * 100) + "%";
+      badge = tag === "plain" ? (live ? "Cyber Monday" : "Sale") : (live ? "Cyber Monday −" : "−") + Math.round((1 - now / old) * 100) + "%";
       cls += " crx-bf-card";
     }
     return '<div class="' + cls + '">' +
@@ -2082,6 +2092,7 @@ function crxInitBlackFriday() {
       el.innerHTML = parts.map(function (p) { return "<div><b>" + pad(p[0]) + "</b><span>" + p[1] + "</span></div>"; }).join("");
     }
     tick();
+    if (Date.now() >= t) return; /* already started or over: never auto-reload */
     var iv = setInterval(function () {
       tick();
       if (Date.now() >= t && !live) { clearInterval(iv); setTimeout(function () { location.reload(); }, 1500); }
@@ -2105,9 +2116,9 @@ function crxInitBlackFriday() {
     pageMount.innerHTML =
       '<div class="crx-bf crx-bfp">' +
       '<header class="crx-bfp-head"><div class="crx-bfp-head__in">' +
-        '<div class="crx-l crx-bfp-kick">Nov 20–30 · In store &amp; online</div>' +
-        '<h1 class="crx-d">Cyber Monday</h1>' +
-        '<p class="crx-bfp-lead">All Cyber Monday items are final sale.</p>' +
+        '<div class="crx-l crx-bfp-kick">' + (live ? 'Nov 20–30 · In store &amp; online' : 'Cyber Monday is over') + '</div>' +
+        '<h1 class="crx-d">' + (live ? 'Cyber Monday' : 'Still on sale') + '</h1>' +
+        '<p class="crx-bfp-lead">' + (live ? 'All Cyber Monday items are final sale.' : 'Sale items are final sale.') + '</p>' +
       '</div></header>' +
       '<nav class="crx-bfp-jump"><div class="crx-bfp-jump__in">' + secs.map(function (s) {
         return '<a href="#' + s.id + '">' + esc(s.nav || s.title) + '<span data-crx-bf-up="' + s.id + '"></span></a>'; }).join("") + "</div></nav>" +
@@ -2215,7 +2226,7 @@ function crxInitBlackFriday() {
     if (g && !g.querySelector(".crx-hpr-info")) {
       g.className = g.className.replace(/\s*crx-hpr__grid--n\d/g, "");
       g.insertAdjacentHTML("beforeend", '<div class="crx-hpr-info"><span class="crx-l">Special order</span>' +
-        '<b>Every size, Standard and Wide. Not on the shelf? Order it by Nov 30.</b><span>Ready or shipped by Dec 24. Final sale.</span></div>');
+        '<b>Every size, Standard and Wide. Not on the shelf? We\'ll special-order your size.</b><span>Special orders are final sale.</span></div>');
     }
     return true;
   }
@@ -2225,7 +2236,7 @@ function crxInitBlackFriday() {
   if (isHome) {
     var slide = document.querySelector(".hero-slideshow");
     var hero = slide && (slide.closest("section") || slide);
-    if (hero) {
+    if (hero && live) {
       var dealSecs = SECTIONS.filter(function (x) { return live || x.id !== "wahoo"; });
       hero.insertAdjacentHTML("beforebegin", heroHTML(false) +
         '<nav class="crx-bf crx-bf-deals"><div class="crx-bf-deals__in">' + dealSecs.map(function (x) {
@@ -2244,7 +2255,7 @@ function crxInitBlackFriday() {
       var cdh = document.querySelector(".crx-bf-hero--home [data-crx-bf-count]");
       if (cdh) countdown(cdh);
     }
-    var bfHero = document.querySelector(".crx-bf-deals") || document.querySelector(".crx-bf-hero--home");
+    var bfHero = document.querySelector(".crx-bf-deals") || document.querySelector(".crx-bf-hero--home") || (!live && hero);
     if (bfHero) {
       var dcs = SECTIONS[0];
       bfHero.insertAdjacentHTML("afterend",
