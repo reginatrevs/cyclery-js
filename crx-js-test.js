@@ -1324,12 +1324,17 @@ function crxInitSaleBadges() {
 
   /* Special-order note: replaces Lightspeed's plain "On backorder" text
      on these products (only sizes with backorders on show it). */
+  var SPECIAL_ORDER_BF = Date.now() < Date.parse(BF_END);  /* Black Friday wording until Nov 30, regular wording after */
   var SPECIAL_ORDER = {
     match: /^bont-/,
     stock: "Not in stock · Special order",
-    text: "Special order · Final sale. We order your size in early December; it's ready for pickup or shipped no later than December 24. Special orders can't be returned, refunded or exchanged.",
-    cart: "Special order · Final sale. Ready or shipped by December 24. We'll email you when it's in.",
-    end: BF_END
+    text: SPECIAL_ORDER_BF
+      ? "Special order · Final sale. We order your size in early December; it's ready for pickup or shipped no later than December 24. Special orders can't be returned, refunded or exchanged."
+      : "Special order. We order your size from Bont and email you when it's in, ready for pickup or shipping. Special orders can't be returned, refunded or exchanged.",
+    cart: SPECIAL_ORDER_BF
+      ? "Special order · Final sale. Ready or shipped by December 24. We'll email you when it's in."
+      : "Special order. We'll email you when it's in.",
+    end: "2099-01-01T00:00:00-05:00"
   };
 
   /* One-off bikes. sold: true shows SOLD in black. */
