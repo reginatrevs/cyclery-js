@@ -1718,6 +1718,7 @@ function crxInitProductRows() {
 
 
 
+
 /* ───────────────────────────────────────────────────
    9. CYBER MONDAY  (homepage takeover + landing page)
    Turns on by itself Nov 20 at 12:00 am (Toronto) and off Dec 1.
@@ -1788,7 +1789,8 @@ function crxInitBlackFriday() {
     lead: "Nordic skis, boots and poles, plus ski wax service in store.", cta: "Shop Nordic", url: "/ski/", cta2: "Gift cards", url2: "/giftcard/" };
 
   /* Full-price product push between the door crashers and the tiles (no discount) */
-  var PUSH = { url: "/zwift-ride-v2-with-kickr-core-2.html", img: CDN + "78498102/800x800x2/zwift-ride.jpg",
+  var PUSH = null; /* Zwift Ride sold out Dec 11. To bring a banner back, replace null with an object like the one below. */
+  var PUSH_ZWIFT = { url: "/zwift-ride-v2-with-kickr-core-2.html", img: CDN + "78498102/800x800x2/zwift-ride.jpg",
     tag: "In stock now", title: "Zwift Ride", sub: "with KICKR Core 2",
     line: "Smart frame, virtual shifting and KICKR Core 2 trainer. Everything you need to ride Zwift all winter. In-store pickup.",
     price: "$2,099.99", cta: "Shop Zwift Ride →" };
