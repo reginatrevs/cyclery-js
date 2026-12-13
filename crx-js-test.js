@@ -2362,15 +2362,15 @@ function crxInitGiftGuide() {
 
   /* The 12 gifts, in order. slug = product URL without .html. who = shown in red. why = one or two sentences. */
   var GIFTS = [
-    { w: "ski", b: "150", slug: "salomon-s-max-carbon-skate-mv-boot", png: "smax", name: "Salomon S/Max Carbon skate boot", who: "For the skate skier ready to upgrade", why: "A race-level skate boot at its best price this season. Sizes are limited, so check theirs first." },
+    { w: "ski", b: "150", slug: "salomon-s-max-carbon-skate-mv-boot", png: "smax", name: "Salomon S/Max Carbon skate boot", who: "For the skate skier ready to upgrade", why: "A racing skate boot at its best price this season. Sizes are limited, so check theirs first." },
     { w: "commuter cyclist", b: "50", slug: "topeak-redlite-aero-rear-light", png: "light", name: "Topeak Redlite Aero rear light", who: "For the commuter", why: "Short winter days mean riding home in the dark. A bright rear light is the most useful gift on this list." },
     { w: "ski", b: "50", slug: "swix-wax-ps8-red-4c-4c-180g", png: "swixwax", name: "Swix PS8 red glide wax", who: "For the Nordic skier", why: "Glide wax for −4°C to +4°C, made for the skier who waxes their own. If they don't, gift our wax service instead." },
     { w: "cyclist commuter", b: "50", slug: "silca-super-secret-20-3oz", png: "silca", name: "Silca Super Secret drip wax", who: "For anyone who rides", why: "Keeps a chain quiet and clean for longer. Every rider uses chain lube, few buy the good stuff for themselves." },
     { w: "ski cyclist commuter", b: "50", slug: "icebreaker-merino-200-oasis-balaclava-unisex", png: "balaclava", name: "Icebreaker merino balaclava", who: "For winter riders and skiers", why: "Merino face and neck cover for cold mornings. Fits under a helmet or a toque, and works off the bike too." },
-    { w: "cyclist unsure", b: "50", slug: "cyclery-racing-5-panel-hat", name: "Cyclery Racing 5-panel hat", who: "For locals and team fans", why: "A cap from the shop's own women's race team. A gift with a bit of Ottawa in it.", photo: true },
+    { w: "cyclist unsure", b: "50", slug: "cyclery-racing-5-panel-hat", name: "Cyclery Racing 5 panel hat", who: "For locals and team fans", why: "A cap from the shop's own women's race team. A gift with a bit of Ottawa in it.", photo: true },
     { w: "cyclist indoor", b: "50", slug: "precision-fuel-carb-electrolyte-drink-mix-510g", png: "pfuel", name: "Precision Fuel carb & electrolyte mix", who: "For the rider who trains all winter", why: "Drink mix for long rides and indoor sessions. The stocking stuffer that always gets used." },
     { w: "indoor cyclist", b: "100", slug: "garmin-hrm-200-ant-bt", png: "hrm", name: "Garmin HRM 200 heart rate strap", who: "For the indoor rider", why: "Pairs over ANT+ and Bluetooth with their trainer app or bike computer. Makes every indoor session count." },
-    { w: "cyclist", b: "100", slug: "silca-chain-waxing-system", png: "waxsys", name: "Silca chain waxing system", who: "For the tinkerer", why: "Hot-wax a chain at home. A project gift they'll use all year, and a quieter, cleaner bike." },
+    { w: "cyclist", b: "100", slug: "silca-chain-waxing-system", png: "waxsys", name: "Silca chain waxing system", who: "For the tinkerer", why: "Hot wax a chain at home. A project gift they'll use all year, and a quieter, cleaner bike." },
     { w: "ski unsure", b: "150", slug: "daehlie-mens-podium-down-jacket", png: "djacket", name: "Dæhlie Podium down jacket", who: "For anyone who's always cold", why: "A warm, light down jacket for the rink, the ski trail or the walk to work. Men's and women's." },
     { w: "cyclist", b: "50", slug: "elite-vico-carbon-cage", png: "cage", name: "Elite Vico Carbon bottle cage", who: "For the road rider", why: "A light carbon cage that holds bottles tight on rough roads. Easy to fit, easy to wrap, and every bike needs two." },
     { w: "unsure ski cyclist commuter indoor", b: "50 100 150", card: true, name: "Cyclery gift card, any amount", url: "/giftcard/", who: "For anyone you're not sure about", why: "Christmas Eve and still stuck? Any amount, in store or online. They pick, you're the hero." }
@@ -2509,10 +2509,10 @@ function crxInitGiftGuide() {
     ".crx-gg-find__none{font-size:14px;color:#45525C;margin-top:18px}",
     ".crx-gg-find__sub{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 0;font-size:12px;color:var(--steel)}",
     ".crx-gg-find__sub a{color:var(--ink)!important;border-bottom:1.5px solid var(--ink);text-decoration:none!important}",
-    ".crx-gg-shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:14px}",
-    ".crx-gg-shop a{display:flex;flex-direction:column;gap:6px;background:#fff;padding:12px;text-decoration:none!important;color:var(--ink)!important;font-size:13px;line-height:1.35}",
-    ".crx-gg-shop img{width:100%;aspect-ratio:1/1;object-fit:contain}",
-    ".crx-gg-shop b{font-size:14px}",
+    ".crx-gg-shop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px}",
+    ".crx-gg-shop a{display:flex;flex-direction:column;gap:5px;background:#fff;padding:10px;text-decoration:none!important;color:var(--ink)!important;font-size:12px;line-height:1.3}",
+    ".crx-gg-shop img{width:78%;margin:0 auto 4px;aspect-ratio:1/1;object-fit:contain}",
+    ".crx-gg-shop b{font-size:13px}",
     ".crx-gg-shop s{color:#8a96a0;font-weight:400;margin-left:6px;font-size:12px}",
     ".crx-gg-shop__sale{color:var(--red)}",
     /* homepage strip */
@@ -2527,7 +2527,8 @@ function crxInitGiftGuide() {
     ".crx-gg-find__lab{width:100%}",
     ".crx-gg-chip{padding:10px 12px;font-size:11px}",
     ".crx-gg-find__res{grid-template-columns:1fr;gap:10px}",
-    ".crx-gg-shop{grid-template-columns:1fr 1fr;gap:10px}",
+    ".crx-gg-shop{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}",
+    ".crx-gg-shop a{padding:7px;font-size:10.5px}.crx-gg-shop b{font-size:12px}.crx-gg-shop s{display:block;margin:0}",
     ".crx-gg-strip{padding:18px 16px}.crx-gg-strip b{font-size:20px;width:100%}",
     "}",
     /* phone */
@@ -2564,6 +2565,7 @@ function crxInitGiftGuide() {
     unsure: { src: ["/clothing/clothing-accessories/", "/skin-care-clothing-care/"], url: "/clothing/clothing-accessories/" },
     any: { src: ["/bike/bike-accessories/", "/ski/waxes/", "/clothing/clothing-accessories/"], url: "/bike/bike-accessories/" }
   };
+  var JUNK = /battery|bolt|wrench|patch|tube\b|cable|housing|bearing|spoke|valve|hanger|cleat|adapter|replacement|spare|screw|washer|pad\b|chain ring|chainring|cassette|brake|derailleur|freehub|rotor|tire|tyre|bottom bracket|\bbbt?-|external bb|grips?\b|degreaser|\bgal\b|gear cover|headset|crank|stem\b|seatpost|lever/i;
   var PRICE = { "50": "&max=50", "100": "&min=50&max=150", "150": "&min=150" };
   var listCache = {};
   function shopList(who, bud) {
@@ -2577,13 +2579,14 @@ function crxInitGiftGuide() {
       return listCache[key];
     })).then(function (lists) {
       var out = [], seen = {}, i = 0, more = true;
-      while (out.length < 8 && more) {       /* take turns from each list so one category doesn't fill the row */
+      while (out.length < 12 && more) {       /* take turns from each list so one category doesn't fill the row */
         more = false;
         lists.forEach(function (l) {
           var p = l[i]; if (!p) return; more = true;
           var slug = String(p.url || "").replace(/^.*\//, "").replace(/\.html$/, "");
-          if (out.length >= 8 || seen[p.id] || skip[slug] || !p.available || !p.image) return;
+          if (out.length >= 12 || seen[p.id] || skip[slug] || !p.available || !p.image) return;
           if (s.keep && !s.keep.test(p.title || "")) return;
+          if (!(p.price && p.price.price >= 15) || JUNK.test(p.title || "")) return;   /* not gift material */
           seen[p.id] = 1; out.push(p);
         });
         i++;
@@ -2685,7 +2688,7 @@ function crxInitGiftGuide() {
     '<span class="m" style="font-size:12px;color:var(--steel)">Why it\'s a good gift</span><div class="crx-gg-today__why">' + esc(tg.why) + "</div>" +
     '<div class="crx-gg-price" data-crx-gg-today-price></div><a class="btn btn--red m" data-crx-gg-today-go href="#">' + (tg.card ? "Buy a gift card" : "Shop it") + "</a></div></div></section>" +
     '<section class="crx-gg-find" id="find"><span class="m" style="font-size:12px;color:var(--red)">Gift finder</span><h2 class="d">Find their gift</h2>' +
-    '<p class="crx-gg-find__lead">Pick who it\'s for and your budget. Gifts that haven\'t opened yet show the day they open.</p>' +
+    '<p class="crx-gg-find__lead">Pick who it\'s for and your budget. We\'ll pull ideas from across the shop.</p>' +
     '<div class="crx-gg-find__row"><span class="crx-gg-find__lab m">Who</span>' + chipsHTML(WHO, "who", qWho) + '</div>' +
     '<div class="crx-gg-find__row"><span class="crx-gg-find__lab m">Budget</span>' + chipsHTML(BUD, "bud", "") + '</div>' +
     '<div class="crx-gg-find__res" data-crx-gg-res></div><div class="crx-gg-find__none" data-crx-gg-none hidden></div><div data-crx-gg-shop></div></section>' +
@@ -2696,7 +2699,7 @@ function crxInitGiftGuide() {
     (nextG ? '<div class="crx-gg-next"><span class="crx-gg-next__tag m">N° ' + (day + 1 < 10 ? "0" : "") + (day + 1) + " · " + DATES[day] + '</span><div><div class="d">Come back<br>tomorrow<span style="color:var(--red)">.</span></div><div class="crx-gg-next__hint m">Hint · ' + esc(nextG.who) + "</div><p>" + (12 - day) + " more gift" + (12 - day === 1 ? "" : "s") + " to go. A new one opens every morning until Dec 24.</p></div></div>" : "") +
     "</div></section>" +
     '<div class="crx-gg-duo"><a class="crx-gg-duo__dark" href="/giftcard/"><span class="m" style="opacity:.8">Not sure what to get?</span><div class="d">Gift cards</div><span class="crx-gg-duo__go m">Any amount →</span></a>' +
-    '<a class="crx-gg-duo__light" href="/giftcard/"><span class="m" style="color:var(--red)">Gifts that don\'t fit under the tree</span><div class="d">Tune-ups, ski wax, winter storage.</div><span class="crx-gg-duo__go m">Give an experience →</span></a></div>' +
+    '<a class="crx-gg-duo__light" href="/giftcard/"><span class="m" style="color:var(--red)">Gifts that don\'t fit under the tree</span><div class="d">Tune ups, ski wax, winter storage.</div><span class="crx-gg-duo__go m">Give an experience →</span></a></div>' +
     '<div class="crx-gg-info"><div><span class="m">Last minute?</span><b>Order online, pick up in store</b><p>Order online and pick it up in store.</p></div>' +
     '<div><span class="m">Returns</span><b>Gifts follow our regular return policy</b><p>Sale items are final sale.</p></div></div>' +
     "</div>";
@@ -2705,7 +2708,7 @@ function crxInitGiftGuide() {
 
   product(tg).then(function (p) {
     var pol = mount.querySelector("[data-crx-gg-today-pol]");
-    pol.innerHTML = polaroid(t, p, { cap: "N° " + tnum + " / 12 — " + esc(p.name), noToday: true });
+    pol.innerHTML = polaroid(t, p, { cap: "N° " + tnum + " / 12 · " + esc(p.name), noToday: true });
     mount.querySelector("[data-crx-gg-today-name]").textContent = p.name;
     mount.querySelector("[data-crx-gg-today-price]").innerHTML = priceHTML(p);
     mount.querySelector("[data-crx-gg-today-go]").href = p.url;
@@ -2719,7 +2722,7 @@ function crxInitGiftGuide() {
     var shop = mount.querySelector("[data-crx-gg-shop]");
     if (!fWho && !fBud) { res.innerHTML = ""; none.hidden = true; shop.innerHTML = ""; return; }
     var ask = fWho + "|" + fBud; shop.setAttribute("data-ask", ask);
-    shop.innerHTML = '<div class="crx-gg-find__sub m"><span>More from the shop</span></div><div class="crx-gg-shop"></div>';
+    shop.innerHTML = '<div class="crx-gg-find__sub m"><span>Ideas from the shop</span></div><div class="crx-gg-shop"></div>';
     shopList(fWho, fBud).then(function (ps) {
       if (shop.getAttribute("data-ask") !== ask) return;
       if (!ps.length) { shop.innerHTML = ""; return; }
@@ -2731,12 +2734,12 @@ function crxInitGiftGuide() {
       }).join("");
     });
     var hits = [];
-    GIFTS.forEach(function (g, i) {
+    if (0) GIFTS.forEach(function (g, i) {
       if (fWho && (" " + g.w + " ").indexOf(" " + fWho + " ") < 0) return;
       if (fBud && (" " + g.b + " ").indexOf(" " + fBud + " ") < 0) return;
       hits.push(i);
     });
-    none.hidden = !!hits.length;
+    none.hidden = true;
     if (!hits.length) none.textContent = "Nothing on the list for that one. A gift card always fits.";
     res.innerHTML = hits.map(function (i) {
       var g = GIFTS[i], n = i + 1, num = (n < 10 ? "0" : "") + n;
