@@ -2527,7 +2527,6 @@ function crxInitGiftGuide() {
     ".crx-gg-strip b{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;font-size:40px;line-height:.95;color:#fff;letter-spacing:-.02em}",
     ".crx-gg-strip__chips{display:flex;flex-wrap:wrap;gap:8px}",
     /* homepage: cold look on the other sections */
-    "body.crx-gg-on .crx-hbb .crx-hbb__card:not(.crx-hbb__card--more){background:#1E2A33}",
     "body.crx-gg-on .crx-hpr__title,body.crx-gg-on .crx-lrfs__title,body.crx-gg-on .crx-hbb h2{color:#1E2A33}",
     "@media(max-width:820px){",
     ".crx-gg-find{padding:24px 18px 28px;margin-top:44px;width:100vw;margin-left:calc(50% - 50vw)}",
@@ -2657,6 +2656,8 @@ function crxInitGiftGuide() {
     var msg = b && b.querySelector(".main-header__nav-grid > div");
     if (!msg || msg.getAttribute("data-crx-gg")) return;
     msg.setAttribute("data-crx-gg", "1");
+    b.style.background = "#2E4550"; b.style.color = "#fff";   /* cold blue bar during the guide */
+    Array.prototype.forEach.call(b.querySelectorAll("a"), function (x) { x.style.color = "#fff"; });
     var num = (day < 10 ? "0" : "") + day;
     msg.innerHTML = '<a href="' + PAGE + '" style="color:inherit;text-decoration:none">12 GIFTS OF CHRISTMAS · GIFT N° ' + num + " IS OPEN →</a>";
   }
