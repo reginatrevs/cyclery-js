@@ -2070,8 +2070,6 @@ function crxInitBlackFriday() {
           if (s.min && !(p.price && p.price.price_old > 0 && 1 - p.price.price / p.price.price_old >= s.min - 0.005)) return;
           if (s.skip && s.skip.test(slug)) return;
           if (s.id !== "door-crashers" && DC[slug]) return;
-          var ty = ((p.title || "").match(TYPES) || ["other"])[0].toLowerCase();   /* max 3 of a kind (socks, gloves...) */
-          if ((kinds[ty] = (kinds[ty] || 0) + 1) > 3) return;
           seen[p.id] = 1; out.push(p);
         });
       });
