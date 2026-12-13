@@ -2070,6 +2070,8 @@ function crxInitBlackFriday() {
           if (s.min && !(p.price && p.price.price_old > 0 && 1 - p.price.price / p.price.price_old >= s.min - 0.005)) return;
           if (s.skip && s.skip.test(slug)) return;
           if (s.id !== "door-crashers" && DC[slug]) return;
+          var ty = ((p.title || "").match(TYPES) || ["other"])[0].toLowerCase();   /* max 3 of a kind (socks, gloves...) */
+          if ((kinds[ty] = (kinds[ty] || 0) + 1) > 3) return;
           seen[p.id] = 1; out.push(p);
         });
       });
@@ -2478,7 +2480,7 @@ function crxInitGiftGuide() {
     ".crx-gg-next .d{font-size:38px;color:#9AA8B2}",
     ".crx-gg-next__hint{font-size:12px;margin-top:14px;color:var(--slate)}",
     ".crx-gg-next p{font-size:14px;margin:8px 0 0;color:#5E6E7A;line-height:1.5}",
-    ".crx-gg-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:72px}",
+    ".crx-gg-duo{display:grid;grid-template-columns:1fr;gap:20px;margin-top:72px}",
     ".crx-gg-duo>a{min-height:240px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none!important}",
     ".crx-gg-duo__dark{background:var(--slate);color:#E8EDF1!important}",
     ".crx-gg-duo__light{background:#fff;color:var(--ink)!important}",
@@ -2562,8 +2564,8 @@ function crxInitGiftGuide() {
   ].join("");
   if (!document.getElementById("crx-gg-css")) { var st = document.createElement("style"); st.id = "crx-gg-css"; st.textContent = css; document.head.appendChild(st); }
 
-  var WHO = [["cyclist", "Cyclist"], ["ski", "Skier"], ["commuter", "Commuter"], ["indoor", "Indoor rider"], ["unsure", "Not sure"]];
-  var BUD = [["50", "Under $50"], ["100", "$50–150"], ["150", "$150+"]];
+  var WHO = [["cyclist", "Cyclist"], ["ski", "Skier"], ["commuter", "Commuter"], ["indoor", "Indoor rider"], ["unsure", "Everyone"]];
+  var BUD = [["25", "Under $25"], ["50", "Under $50"], ["100", "$50–150"], ["150", "$150+"]];
   /* "More from the shop": where the finder looks for each pick (popular, in stock, with a photo) */
   var SHOP = {
     cyclist: { src: ["/bike/bike-accessories/", "/clothing/clothing-accessories/", "/bike/tools-lube/", "/nutrition/"], keep: /light|computer|bottle|cage|saddle ?bag|frame bag|pump|multi ?tool|mini ?tool|lube|wax|glove|sock|cap\b|hat\b|warmer|gel|bar\b|chew|drink mix|sunglass|bell|heart|sensor|cleaning kit|tool kit|chamois|buff|neck/i, url: "/bike/bike-accessories/" },
@@ -2574,7 +2576,8 @@ function crxInitGiftGuide() {
     any: { src: ["/bike/bike-accessories/", "/clothing/clothing-accessories/", "/ski/waxes/"], keep: /light|computer|bottle|cage|pump|multi ?tool|lube|glove|sock|cap\b|hat\b|toque|warmer|buff|neck|wax|sunglass|bell/i, url: "/bike/bike-accessories/" }
   };
   var JUNK = /battery|bolt|wrench|patch|tube\b|cable|housing|bearing|spoke|valve|hanger|cleat|adapter|replacement|spare|screw|washer|pad\b|chain ring|chainring|cassette|brake|derailleur|freehub|rotor|tire|tyre|bottom bracket|\bbbt?-|external bb|grips?\b|degreaser|\bgal\b|gear cover|headset|crank|stem\b|seatpost|lever/i;
-  var PRICE = { "50": "&max=50", "100": "&min=50&max=150", "150": "&min=150" };
+  var TYPES = /sock|glove|mitt|cap\b|hat\b|toque|buff|neck|warmer|bottle|cage|light|chamois|cream|sunglass|lube|wax|pump|tool|computer|gel|bar\b|chew|mix|bag|bell/i;
+  var PRICE = { "25": "&max=25", "50": "&max=50", "100": "&min=50&max=150", "150": "&min=150" };
   var listCache = {};
   function shopList(who, bud) {
     var s = SHOP[who || "any"], skip = {};
@@ -2586,7 +2589,7 @@ function crxInitGiftGuide() {
       }).catch(function () { return []; });
       return listCache[key];
     })).then(function (lists) {
-      var out = [], seen = {}, i = 0, more = true;
+      var out = [], seen = {}, kinds = {}, i = 0, more = true;
       while (out.length < 12 && more) {       /* take turns from each list so one category doesn't fill the row */
         more = false;
         lists.forEach(function (l) {
@@ -2594,7 +2597,9 @@ function crxInitGiftGuide() {
           var slug = String(p.url || "").replace(/^.*\//, "").replace(/\.html$/, "");
           if (out.length >= 12 || seen[p.id] || skip[slug] || !p.available || !p.image) return;
           if (s.keep && !s.keep.test(p.title || "")) return;
-          if (!(p.price && p.price.price >= 18) || JUNK.test(p.title || "")) return;   /* not gift material */
+          if (!(p.price && p.price.price >= (bud === "25" ? 10 : 18)) || JUNK.test(p.title || "")) return;   /* not gift material */
+          var ty = ((p.title || "").match(TYPES) || ["other"])[0].toLowerCase();   /* max 3 of a kind (socks, gloves...) */
+          if ((kinds[ty] = (kinds[ty] || 0) + 1) > 3) return;
           seen[p.id] = 1; out.push(p);
         });
         i++;
@@ -2689,7 +2694,7 @@ function crxInitGiftGuide() {
   if (col) { col.style.maxWidth = "1376px"; col.style.paddingTop = "0"; }
   var t = day - 1, tg = GIFTS[t], tnum = (day < 10 ? "0" : "") + day;
   var qWho = (location.search.match(/[?&]who=(\w+)/) || [])[1] || "";
-  var nextG = GIFTS[day];
+  var nextG = null; /* no "come back tomorrow" card */
   var html = heroHTML(false) +
     '<div class="crx-gg">' +
     '<section class="crx-gg-sec" id="today"><div class="crx-gg-head"><div><span class="m">Gift N° ' + tnum + " of 12 · " + DATES[t] + '</span><h2 class="d">Today\'s gift</h2></div></div>' +
@@ -2709,8 +2714,8 @@ function crxInitGiftGuide() {
     (nextG ? '<div class="crx-gg-next"><span class="crx-gg-next__tag m">N° ' + (day + 1 < 10 ? "0" : "") + (day + 1) + " · " + DATES[day] + '</span><div><div class="d">Come back<br>tomorrow<span style="color:var(--red)">.</span></div><div class="crx-gg-next__hint m">Hint · ' + esc(nextG.who) + "</div><p>" + (12 - day) + " more gift" + (12 - day === 1 ? "" : "s") + " to go. A new one opens every morning until Dec 24.</p></div></div>" : "") +
     "</div></section>" +
     '<div class="crx-gg-duo"><a class="crx-gg-duo__dark" href="/giftcard/"><span class="m" style="opacity:.8">Not sure what to get?</span><div class="d">Gift cards</div><span class="crx-gg-duo__go m">Any amount →</span></a>' +
-    '<a class="crx-gg-duo__light" href="/giftcard/"><span class="m" style="color:var(--red)">Gifts that don\'t fit under the tree</span><div class="d">Tune ups, ski wax, winter storage.</div><span class="crx-gg-duo__go m">Give an experience →</span></a></div>' +
-    '<div class="crx-gg-info"><div><span class="m">Last minute?</span><b>Order online, pick up in store</b><p>Order online and pick it up in store.</p></div>' +
+    '</div>' +
+    '<div class="crx-gg-info"><div><span class="m">Last minute?</span><b>Order online, pick up in store</b></div>' +
     '<div><span class="m">Returns</span><b>Gifts follow our regular return policy</b><p>Sale items are final sale.</p></div></div>' +
     "</div>";
   mount.innerHTML = html;
