@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
   crxInitSaleBadges();
   crxInitProductRows();
   crxInitBlackFriday();
+  crxInitGiftGuide();
 });
 
 /* ───────────────────────────────────────────────────
@@ -1092,7 +1093,7 @@ function crxInjectBicarbAccordions(mount) {
 // MESSAGE BAR JS TO MAKE IT CLICKABLE! 
 document.addEventListener("DOMContentLoaded", () => {
   // Where a click on the red announcement bar goes. Update when the bar text changes.
-  const destination = (typeof crxBFLive === "function" && crxBFLive()) ? "/service/black-friday-2026/" : "/service/winter-storage/";
+  const destination = window.crxGGOn ? "/service/gift-guide/" : (typeof crxBFLive === "function" && crxBFLive()) ? "/service/black-friday-2026/" : "/service/winter-storage/";
 
   // Look for the element containing the announcement text near the top of the page
   const candidates = document.querySelectorAll("body *");
@@ -2342,4 +2343,281 @@ function crxInitBlackFriday() {
       }
     }
   }
+}
+
+/* ───────────────────────────────────────────────────
+   10. 12 GIFTS OF CHRISTMAS (Dec 13–24, 2026)
+   Page:  eCom page /service/gift-guide/ with <div class="crx-gg-mount"></div>
+   Home:  replaces the winter hero while it runs (Dec 13–24).
+   One gift opens each morning at midnight (Toronto time).
+   Preview any day: ?crxgg=5  (shows the page as on day 5)
+   ─────────────────────────────────────────────────── */
+function crxInitGiftGuide() {
+  var START = Date.parse("2026-12-13T00:00:00-05:00");
+  var END = Date.parse("2026-12-25T00:00:00-05:00");
+  var PAGE = "/service/gift-guide/";
+  var CDN = "https://cdn.shoplightspeed.com/shops/635245/files/";
+  var LOGO = CDN + "78412755/x.png";
+  var DATES = ["Sat Dec 13", "Sun Dec 14", "Mon Dec 15", "Tue Dec 16", "Wed Dec 17", "Thu Dec 18", "Fri Dec 19", "Sat Dec 20", "Sun Dec 21", "Mon Dec 22", "Tue Dec 23", "Wed Dec 24"];
+
+  /* The 12 gifts, in order. slug = product URL without .html. who = shown in red. why = one or two sentences. */
+  var GIFTS = [
+    { slug: "salomon-s-max-carbon-skate-mv-boot", name: "Salomon S/Max Carbon skate boot", who: "For the skate skier ready to upgrade", why: "A race-level skate boot at its best price this season. Sizes are limited, so check theirs first." },
+    { slug: "topeak-redlite-aero-rear-light", name: "Topeak Redlite Aero rear light", who: "For the commuter", why: "Short winter days mean riding home in the dark. A bright rear light is the most useful gift on this list." },
+    { slug: "swix-wax-ps8-red-4c-4c-180g", name: "Swix PS8 red glide wax", who: "For the Nordic skier", why: "Glide wax for −4°C to +4°C, made for the skier who waxes their own. If they don't, gift our wax service instead." },
+    { slug: "silca-super-secret-20-3oz", name: "Silca Super Secret drip wax", who: "For anyone who rides", why: "Keeps a chain quiet and clean for longer. Every rider uses chain lube, few buy the good stuff for themselves." },
+    { slug: "icebreaker-merino-200-oasis-balaclava-unisex", name: "Icebreaker merino balaclava", who: "For winter riders and skiers", why: "Merino face and neck cover for cold mornings. Fits under a helmet or a toque, and works off the bike too." },
+    { slug: "cyclery-racing-5-panel-hat", name: "Cyclery Racing 5-panel hat", who: "For locals and team fans", why: "A cap from the shop's own women's race team. A gift with a bit of Ottawa in it.", photo: true },
+    { slug: "precision-fuel-carb-electrolyte-drink-mix-510g", name: "Precision Fuel carb & electrolyte mix", who: "For the rider who trains all winter", why: "Drink mix for long rides and indoor sessions. The stocking stuffer that always gets used." },
+    { slug: "garmin-hrm-200-ant-bt", name: "Garmin HRM 200 heart rate strap", who: "For the indoor rider", why: "Pairs over ANT+ and Bluetooth with their trainer app or bike computer. Makes every indoor session count." },
+    { slug: "silca-chain-waxing-system", name: "Silca chain waxing system", who: "For the tinkerer", why: "Hot-wax a chain at home. A project gift they'll use all year, and a quieter, cleaner bike." },
+    { slug: "daehlie-mens-podium-down-jacket", name: "Dæhlie Podium down jacket", who: "For anyone who's always cold", why: "A warm, light down jacket for the rink, the ski trail or the walk to work. Men's and women's." },
+    { slug: "elite-vico-carbon-cage", name: "Elite Vico Carbon bottle cage", who: "For the road rider", why: "A light carbon cage that holds bottles tight on rough roads. Easy to fit, easy to wrap, and every bike needs two." },
+    { card: true, name: "Cyclery gift card, any amount", url: "/giftcard/", who: "For anyone you're not sure about", why: "Christmas Eve and still stuck? Any amount, in store or online. They pick, you're the hero." }
+  ];
+
+  var qs = location.search.match(/[?&]crxgg=(\d+)/);
+  var now = Date.now();
+  var day = qs ? Math.min(12, Math.max(1, +qs[1])) : Math.floor((now - START) / 864e5) + 1;
+  var active = !!qs || (now >= START && now < END);
+  if (!active) return;
+  if (day > 12) day = 12;
+  window.crxGGOn = true;
+
+  var isHome = location.pathname === "/" || location.pathname === "";
+  var mount = document.querySelector(".crx-gg-mount");
+  if (!isHome && !mount) { bar(); return; }
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function money(n) { return "C$" + (+n).toFixed(2).replace(/\.00$/, ""); }
+  function getJSON(u) { return fetch(u + (u.indexOf("?") > -1 ? "&" : "?") + "format=json", { credentials: "same-origin" }).then(function (r) { return r.json(); }); }
+  var cache = {};
+  function product(g) {
+    if (g.card) return Promise.resolve({ name: g.name, url: g.url, img: "", price: "", old: 0 });
+    if (cache[g.slug]) return cache[g.slug];
+    return (cache[g.slug] = getJSON("/" + g.slug + ".html").then(function (d) {
+      var p = d.product || {}, im = p.image && (p.image.id || p.image);
+      return { name: g.name || p.title || "", url: "/" + g.slug + ".html", img: im ? CDN + im + "/600x600x2/" + g.slug + ".jpg" : "", price: p.price && p.price.price, old: p.price && p.price.price_old };
+    }).catch(function () { return { name: g.name || "", url: "/" + g.slug + ".html", img: "", price: "", old: 0 }; }));
+  }
+
+  /* fonts + styles */
+  if (!document.getElementById("crx-gg-font")) {
+    var f = document.createElement("link"); f.id = "crx-gg-font"; f.rel = "stylesheet";
+    f.href = "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=IBM+Plex+Mono:wght@400;500&display=swap";
+    document.head.appendChild(f);
+  }
+  var SNOW = "radial-gradient(rgba(255,255,255,.95) 1.4px,transparent 2px),radial-gradient(rgba(255,255,255,.85) 2.2px,transparent 3px),radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.6px),radial-gradient(rgba(255,255,255,.9) 3px,transparent 4px)";
+  var css = [
+    ".crx-gg{--slate:#1E2A33;--steel:#5E6E7A;--red:#A41314;--ink:#16202A;--frost:#F3F5F7;font-family:inherit;color:var(--ink)}",
+    ".crx-gg *{box-sizing:border-box}",
+    ".crx-gg .m{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}",
+    ".crx-gg .d{font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;line-height:.9}",
+    ".crx-gg .btn{display:inline-block;padding:17px 27px;font-size:13px;text-decoration:none!important;border:1.5px solid transparent}",
+    ".crx-gg .btn--red{background:var(--red);color:#fff!important}",
+    ".crx-gg .btn--line{border-color:currentColor}",
+    /* hero */
+    ".crx-gg-hero{position:relative;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding:64px max(24px,calc(50vw - 656px)) 80px;display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:center;color:#fff;background:radial-gradient(34% 62% at 79% 56%,rgba(246,249,250,1) 0%,rgba(214,225,230,.95) 28%,rgba(150,171,181,.55) 55%,rgba(90,115,128,0) 80%),linear-gradient(90deg,#34484F 0%,#4A6370 45%,#6F8895 100%)}",
+    ".crx-gg-hero:before,.crx-gg-hero:after{content:'';position:absolute;inset:0;pointer-events:none}",
+    ".crx-gg-hero:before{background-image:" + SNOW + ";background-size:83px 97px,157px 139px,61px 71px,233px 211px;background-position:7px 11px,51px 37px,13px 3px,90px 60px;opacity:.85;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.45) 40%,#000 70%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.45) 40%,#000 70%)}",
+    ".crx-gg-hero:after{background-image:radial-gradient(rgba(255,255,255,.9) 3.5px,transparent 5px),radial-gradient(rgba(255,255,255,.8) 2.5px,transparent 4px);background-size:211px 187px,131px 163px;background-position:40px 20px,110px 90px;filter:blur(1.5px);opacity:.8;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 70%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 70%)}",
+    ".crx-gg-hero>*{position:relative;z-index:1}",
+    ".crx-gg-hero__copy{display:flex;flex-direction:column;gap:22px;align-items:flex-start}",
+    ".crx-gg-hero__kick{font-size:13px;color:#DCE5EA}",
+    ".crx-gg-hero h1{margin:0;font-size:clamp(52px,8vw,112px);color:#fff}",
+    ".crx-gg-hero p{margin:0;font-size:19px;line-height:1.55;max-width:520px;color:#EEF3F6}",
+    ".crx-gg-hero__btns{display:flex;gap:12px;flex-wrap:wrap}",
+    ".crx-gg-hero__note{font-size:12px;color:#DCE5EA}",
+    /* tree */
+    ".crx-gg-tree{display:flex;flex-direction:column;align-items:center;gap:6px}",
+    ".crx-gg-tree__row{display:flex;gap:10px}",
+    ".crx-gg-tree__star{width:44px;height:44px}",
+    /* polaroid */
+    ".crx-gg-pol{position:relative;display:block;background:#fff;padding:var(--b,12px) var(--b,12px) 0;box-shadow:0 1px 0 rgba(0,0,0,.05),0 16px 34px -20px rgba(20,32,42,.45);text-decoration:none!important;color:var(--ink)!important}",
+    ".crx-gg-pol__ph{position:relative;aspect-ratio:1/1;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#F1F4F6 0%,#CDD6DC 55%,#90A0AB 100%)}",
+    ".crx-gg-pol__ph:before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.95) 1px,transparent 1.7px),radial-gradient(rgba(255,255,255,.7) 1.6px,transparent 2.2px);background-size:31px 37px,67px 61px;background-position:3px 7px,29px 13px;z-index:1;pointer-events:none;opacity:.55}",
+    ".crx-gg-pol__ph img{position:absolute;left:12%;top:12%;width:76%;height:76%;object-fit:contain;mix-blend-mode:multiply}",
+    ".crx-gg-pol__ph--photo img{inset:0;left:0;top:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:normal;filter:saturate(.8)}",
+    ".crx-gg-pol__card{position:absolute;left:19%;right:19%;top:30%;aspect-ratio:1.6/1;background:var(--red);border-radius:5px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);display:flex;align-items:flex-end;padding:7%;color:#fff;font-size:10px}",
+    ".crx-gg-pol__cap{font-size:11px;padding:10px 2px 12px;line-height:1.45}",
+    ".crx-gg-pol__today{position:absolute;right:-8px;top:-10px;z-index:2;font-size:10px;background:var(--red);color:#fff;padding:4px 7px;transform:rotate(3deg)}",
+    ".crx-gg-pol--locked{opacity:.85;box-shadow:0 10px 24px -20px rgba(20,32,42,.25)}",
+    ".crx-gg-pol--locked .crx-gg-pol__ph{background:linear-gradient(180deg,#EEF2F5,#E2E8EC);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#C3CCD3}",
+    ".crx-gg-pol--locked .crx-gg-pol__ph:before{opacity:.9}",
+    ".crx-gg-pol--locked .d{font-style:normal;font-size:38px}",
+    ".crx-gg-pol--locked .crx-gg-pol__cap{color:#8a96a0}",
+    ".crx-gg-tree .crx-gg-pol{--b:8px;width:104px}",
+    ".crx-gg-tree .crx-gg-pol__cap{font-size:9px;padding:6px 1px 8px}",
+    /* sections */
+    ".crx-gg-sec{padding:72px 0 8px}",
+    ".crx-gg-head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1.5px solid var(--ink);padding-bottom:14px;margin-bottom:30px;gap:16px}",
+    ".crx-gg-head span{font-size:12px;color:var(--steel)}",
+    ".crx-gg-head h2{margin:10px 0 0;font-size:clamp(30px,4vw,44px);color:var(--slate)}",
+    ".crx-gg-head a{font-size:12px;color:var(--ink)!important;border-bottom:1.5px solid var(--ink);padding-bottom:3px;text-decoration:none!important;white-space:nowrap}",
+    ".crx-gg-today{display:grid;grid-template-columns:minmax(0,480px) 1fr;gap:56px;align-items:center}",
+    ".crx-gg-today .crx-gg-pol{--b:18px;transform:rotate(-1deg)}",
+    ".crx-gg-today .crx-gg-pol__cap{font-size:13px}",
+    ".crx-gg-today__txt{display:flex;flex-direction:column;gap:16px;align-items:flex-start}",
+    ".crx-gg-today__who{font-size:13px;color:var(--red)}",
+    ".crx-gg-today__name{font-size:clamp(32px,4.4vw,58px);color:var(--slate)}",
+    ".crx-gg-today__why{font-size:18px;line-height:1.55;max-width:540px;color:#2C3842}",
+    ".crx-gg-price{font-weight:800;font-size:28px}",
+    ".crx-gg-price s{font-size:.6em;color:#8a96a0;font-weight:600;margin-left:8px}",
+    ".crx-gg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px}",
+    ".crx-gg-item{display:flex;flex-direction:column;gap:10px}",
+    ".crx-gg-item__who{font-size:11px;color:var(--red)}",
+    ".crx-gg-item__name{font-size:16px;font-weight:700;color:var(--ink)!important;text-decoration:none!important}",
+    ".crx-gg-item__why{font-size:14px;line-height:1.5;color:#45525C}",
+    ".crx-gg-item .crx-gg-price{font-size:16px}",
+    ".crx-gg-next{position:relative;overflow:hidden;min-height:380px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(90% 80% at 50% 75%,#EAF0F2 0%,#BFCDD4 50%,#7F97A3 100%)}",
+    ".crx-gg-next:before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.95) 1.4px,transparent 2px),radial-gradient(rgba(255,255,255,.8) 2.4px,transparent 3.2px);background-size:59px 67px,131px 113px;background-position:5px 9px,41px 27px}",
+    ".crx-gg-next>*{position:relative}",
+    ".crx-gg-next__tag{align-self:flex-start;font-size:11px;color:var(--slate);background:rgba(255,255,255,.85);padding:5px 8px}",
+    ".crx-gg-next .d{font-size:38px;color:#fff;text-shadow:0 2px 18px rgba(30,42,51,.35)}",
+    ".crx-gg-next__hint{font-size:12px;margin-top:12px;color:var(--slate)}",
+    ".crx-gg-next p{font-size:14px;margin:8px 0 0;color:var(--slate);line-height:1.5}",
+    ".crx-gg-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:72px}",
+    ".crx-gg-duo>a{min-height:240px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none!important}",
+    ".crx-gg-duo__dark{background:var(--slate);color:#E8EDF1!important}",
+    ".crx-gg-duo__light{background:#fff;color:var(--ink)!important}",
+    ".crx-gg-duo .d{font-size:clamp(34px,4vw,54px)}",
+    ".crx-gg-duo__light .d{color:var(--slate)}",
+    ".crx-gg-duo .m{font-size:12px}",
+    ".crx-gg-duo__go{align-self:flex-start;border-bottom:1.5px solid currentColor;padding-bottom:3px}",
+    ".crx-gg-info{display:grid;grid-template-columns:repeat(2,1fr);gap:40px;padding:64px 0 24px}",
+    ".crx-gg-info>div{border-top:1.5px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:8px}",
+    ".crx-gg-info .m{font-size:12px;color:var(--red)}",
+    ".crx-gg-info b{font-size:21px}",
+    ".crx-gg-info p{margin:0;font-size:15px;color:#45525C}",
+    /* phone */
+    "@media(max-width:820px){",
+    ".crx-gg-hero{grid-template-columns:1fr;padding:30px 20px 34px;gap:18px;background:radial-gradient(70% 34% at 50% 70%,rgba(246,249,250,1) 0%,rgba(214,225,230,.95) 30%,rgba(150,171,181,.5) 60%,rgba(90,115,128,0) 85%),linear-gradient(180deg,#34484F 0%,#4A6370 40%,#6F8895 100%)}",
+    ".crx-gg-hero:before,.crx-gg-hero:after{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 250px,#000 330px);mask-image:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 250px,#000 330px)}",
+    ".crx-gg-hero__copy{display:contents}",
+    ".crx-gg-hero__kick{order:1;font-size:10px}.crx-gg-hero h1{order:2}.crx-gg-hero p{order:3;font-size:15px}",
+    ".crx-gg-hero>.crx-gg-tree{order:4;margin:6px 0}",
+    ".crx-gg-hero__btns{order:5;flex-direction:column;width:100%}.crx-gg-hero__btns .btn{text-align:center}",
+    ".crx-gg-hero__note{order:6;font-size:9px;text-align:center;width:100%}",
+    ".crx-gg-tree__row{gap:6px}.crx-gg-tree .crx-gg-pol{--b:5px;width:58px}.crx-gg-tree .crx-gg-pol__cap{font-size:7px;padding:4px 0 6px}.crx-gg-tree__star{width:30px;height:30px}",
+    ".crx-gg-tree .crx-gg-pol__dt{display:none}.crx-gg-tree .crx-gg-pol--locked .d{font-size:20px}.crx-gg-tree .crx-gg-pol__today{font-size:7px;padding:2px 4px}",
+    ".crx-gg-sec{padding:40px 0 6px}",
+    ".crx-gg-today{grid-template-columns:1fr;gap:22px}.crx-gg-today .crx-gg-pol{--b:12px}",
+    ".crx-gg-today__why{font-size:15px}",
+    ".crx-gg-grid{grid-template-columns:1fr 1fr;gap:24px 14px}",
+    ".crx-gg-item__why{font-size:12px}.crx-gg-item__name{font-size:13px}.crx-gg-item__who{font-size:9px}",
+    ".crx-gg-next{min-height:280px;padding:16px}.crx-gg-next .d{font-size:22px}",
+    ".crx-gg-duo{grid-template-columns:1fr;margin-top:40px}.crx-gg-duo>a{padding:26px;min-height:0;gap:12px}",
+    ".crx-gg-info{grid-template-columns:1fr;gap:22px;padding:34px 0 10px}",
+    "}"
+  ].join("");
+  if (!document.getElementById("crx-gg-css")) { var st = document.createElement("style"); st.id = "crx-gg-css"; st.textContent = css; document.head.appendChild(st); }
+
+  function polaroid(i, p, opts) {
+    opts = opts || {};
+    var g = GIFTS[i], n = i + 1, num = (n < 10 ? "0" : "") + n;
+    var cap = opts.cap || ("N° " + num + '<span class="crx-gg-pol__dt"> · ' + DATES[i].slice(4) + "</span>");
+    var ph = g.card ? '<div class="crx-gg-pol__ph"><span class="crx-gg-pol__card m">Gift card</span></div>'
+      : '<div class="crx-gg-pol__ph' + (g.photo ? " crx-gg-pol__ph--photo" : "") + '">' + (p && p.img ? '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy">' : "") + "</div>";
+    return '<a class="crx-gg-pol" href="' + (opts.href || (p && p.url) || "#") + '" style="transform:rotate(' + (opts.rot || 0) + 'deg)">' +
+      (n === day && !opts.noToday ? '<span class="crx-gg-pol__today m">Today</span>' : "") + ph + '<div class="crx-gg-pol__cap m">' + cap + "</div></a>";
+  }
+  function lockedPol(i, rot) {
+    var n = i + 1, num = (n < 10 ? "0" : "") + n;
+    return '<div class="crx-gg-pol crx-gg-pol--locked" style="transform:rotate(' + rot + 'deg)"><div class="crx-gg-pol__ph"><span class="d">' + num + '</span></div><div class="crx-gg-pol__cap m">N° ' + num + '<span class="crx-gg-pol__dt"> · soon</span></div></div>';
+  }
+  var ROT = [-2, 1.5, -1, 2, -1.5, 1];
+  function treeHTML(link) {
+    var rows = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11]];
+    var star = '<svg class="crx-gg-tree__star" viewBox="0 0 24 24" aria-hidden="true"><path fill="#C9D1D7" stroke="#A41314" stroke-width="1.2" d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.7l7.1-.6z"/></svg>';
+    return '<div class="crx-gg-tree">' + star + rows.map(function (r) {
+      return '<div class="crx-gg-tree__row">' + r.map(function (i) {
+        var rot = ROT[(i + 1) % 6];
+        return i < day ? '<div data-crx-gg-tree="' + i + '">' + polaroid(i, null, { rot: rot, href: link ? PAGE + "#gift-" + (i + 1) : "#gift-" + (i + 1) }) + "</div>" : lockedPol(i, rot * 0.6);
+      }).join("") + "</div>";
+    }).join("") + "</div>";
+  }
+  function fillTree(root) {
+    GIFTS.slice(0, day).forEach(function (g, i) {
+      product(g).then(function (p) {
+        var w = root.querySelector('[data-crx-gg-tree="' + i + '"] .crx-gg-pol__ph');
+        if (w && p.img && !w.querySelector("img")) w.innerHTML = '<img src="' + p.img + '" alt="' + esc(p.name) + '">';
+      });
+    });
+  }
+  function heroHTML(onHome) {
+    return '<section class="crx-gg crx-gg-hero"><div class="crx-gg-hero__copy">' +
+      '<span class="crx-gg-hero__kick m">The Cyclery · Gift guide · Dec 13–24</span>' +
+      '<h1 class="d">12 Gifts of Christmas</h1>' +
+      "<p>One gift a day, each with who it's for and why it's worth it. Small things they'll actually use, a few big ones, and gift cards for everyone else.</p>" +
+      '<div class="crx-gg-hero__btns"><a class="btn btn--red m" href="' + (onHome ? PAGE : "") + '#today">See today\'s gift →</a><a class="btn btn--line m" href="' + (onHome ? PAGE : "") + '#all-gifts">All the gifts</a></div>' +
+      '<span class="crx-gg-hero__note m">Order online · pick up in store, even Dec 23 &amp; 24</span></div>' + treeHTML(onHome) + "</section>";
+  }
+  function priceHTML(p) {
+    if (!p.price) return "";
+    return money(p.price) + (p.old && p.old > p.price ? "<s>" + money(p.old) + "</s>" : "");
+  }
+
+  function bar() {
+    var b = document.querySelector(".main-header__top-section");
+    var msg = b && b.querySelector(".main-header__nav-grid > div");
+    if (!msg || msg.getAttribute("data-crx-gg")) return;
+    msg.setAttribute("data-crx-gg", "1");
+    var num = (day < 10 ? "0" : "") + day;
+    msg.innerHTML = '<a href="' + PAGE + '" style="color:inherit;text-decoration:none">12 GIFTS OF CHRISTMAS · GIFT N° ' + num + " IS OPEN →</a>";
+  }
+
+  bar();
+
+  /* ── HOMEPAGE: swap the winter hero for the gift guide hero ── */
+  if (isHome) {
+    var anchor = document.querySelector(".crx-bf-hero--winter");
+    if (!anchor || document.querySelector(".crx-gg-hero")) return;
+    anchor.insertAdjacentHTML("beforebegin", heroHTML(true));
+    anchor.style.display = "none";
+    fillTree(document.querySelector(".crx-gg-hero"));
+    return;
+  }
+
+  /* ── GIFT GUIDE PAGE ── */
+  var title = document.querySelector(".page-title, .page-header, main h1");
+  if (title && !mount.contains(title)) { var ts = title.closest("section") || title; ts.style.display = "none"; }
+  var t = day - 1, tg = GIFTS[t], tnum = (day < 10 ? "0" : "") + day;
+  var nextG = GIFTS[day];
+  var html = heroHTML(false) +
+    '<div class="crx-gg">' +
+    '<section class="crx-gg-sec" id="today"><div class="crx-gg-head"><div><span class="m">Gift N° ' + tnum + " of 12 · " + DATES[t] + '</span><h2 class="d">Today\'s gift</h2></div></div>' +
+    '<div class="crx-gg-today"><div data-crx-gg-today-pol></div><div class="crx-gg-today__txt">' +
+    '<span class="crx-gg-today__who m">' + esc(tg.who) + '</span><div class="crx-gg-today__name d" data-crx-gg-today-name></div>' +
+    '<span class="m" style="font-size:12px;color:var(--steel)">Why it\'s a good gift</span><div class="crx-gg-today__why">' + esc(tg.why) + "</div>" +
+    '<div class="crx-gg-price" data-crx-gg-today-price></div><a class="btn btn--red m" data-crx-gg-today-go href="#">' + (tg.card ? "Buy a gift card" : "Shop it") + "</a></div></div></section>" +
+    '<section class="crx-gg-sec" id="all-gifts"><div class="crx-gg-head"><div><span class="m">All 12 gifts</span><h2 class="d">One opens every morning</h2></div><a class="m" href="/giftcard/">Gift cards →</a></div>' +
+    '<div class="crx-gg-grid">' + GIFTS.slice(0, day).map(function (g, i) {
+      return '<div class="crx-gg-item" id="gift-' + (i + 1) + '" data-crx-gg-item="' + i + '"><div data-crx-gg-pol></div><span class="crx-gg-item__who m">' + esc(g.who) + '</span><a class="crx-gg-item__name" data-crx-gg-name href="#"></a><div class="crx-gg-item__why">' + esc(g.why) + '</div><div class="crx-gg-price" data-crx-gg-price></div></div>';
+    }).join("") +
+    (nextG ? '<div class="crx-gg-next"><span class="crx-gg-next__tag m">N° ' + (day + 1 < 10 ? "0" : "") + (day + 1) + " · " + DATES[day] + '</span><div><div class="d">Come back<br>tomorrow<span style="color:var(--red)">.</span></div><div class="crx-gg-next__hint m">Hint · ' + esc(nextG.who) + "</div><p>" + (12 - day) + " more gift" + (12 - day === 1 ? "" : "s") + " to go. A new one opens every morning until Dec 24.</p></div></div>" : "") +
+    "</div></section>" +
+    '<div class="crx-gg-duo"><a class="crx-gg-duo__dark" href="/giftcard/"><span class="m" style="opacity:.8">Not sure what to get?</span><div class="d">Gift cards</div><span class="crx-gg-duo__go m">Any amount →</span></a>' +
+    '<a class="crx-gg-duo__light" href="/giftcard/"><span class="m" style="color:var(--red)">Gifts that don\'t fit under the tree</span><div class="d">Tune-ups, ski wax, winter storage.</div><span class="crx-gg-duo__go m">Give an experience →</span></a></div>' +
+    '<div class="crx-gg-info"><div><span class="m">Last minute?</span><b>Pick up in store, even Dec 23 and 24</b><p>Order online and pick it up in store.</p></div>' +
+    '<div><span class="m">Returns</span><b>Gifts follow our regular return policy</b><p>Sale items are final sale.</p></div></div>' +
+    "</div>";
+  mount.innerHTML = html;
+  fillTree(mount);
+
+  product(tg).then(function (p) {
+    var pol = mount.querySelector("[data-crx-gg-today-pol]");
+    pol.innerHTML = polaroid(t, p, { cap: "N° " + tnum + " / 12 — " + esc(p.name), noToday: true });
+    mount.querySelector("[data-crx-gg-today-name]").textContent = p.name;
+    mount.querySelector("[data-crx-gg-today-price]").innerHTML = priceHTML(p);
+    mount.querySelector("[data-crx-gg-today-go]").href = p.url;
+  });
+  GIFTS.slice(0, day).forEach(function (g, i) {
+    product(g).then(function (p) {
+      var it = mount.querySelector('[data-crx-gg-item="' + i + '"]');
+      if (!it) return;
+      it.querySelector("[data-crx-gg-pol]").innerHTML = polaroid(i, p);
+      var nm = it.querySelector("[data-crx-gg-name]"); nm.textContent = p.name; nm.href = p.url;
+      it.querySelector("[data-crx-gg-price]").innerHTML = priceHTML(p);
+    });
+  });
 }
