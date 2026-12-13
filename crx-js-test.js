@@ -2407,6 +2407,7 @@ function crxInitGiftGuide() {
     f.href = "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=IBM+Plex+Mono:wght@400;500&display=swap";
     document.head.appendChild(f);
   }
+  var GRAIN = "url(\"data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.9' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.38'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>") + "\")";
   var SNOW = "radial-gradient(rgba(255,255,255,.95) 1.4px,transparent 2px),radial-gradient(rgba(255,255,255,.85) 2.2px,transparent 3px),radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.6px),radial-gradient(rgba(255,255,255,.9) 3px,transparent 4px)";
   var css = [
     ".crx-gg{--slate:#1E2A33;--steel:#5E6E7A;--red:#A41314;--ink:#16202A;--frost:#F3F5F7;font-family:inherit;color:var(--ink)}",
@@ -2417,11 +2418,12 @@ function crxInitGiftGuide() {
     ".crx-gg .btn--red{background:var(--red);color:#fff!important}",
     ".crx-gg .btn--line{border-color:currentColor}",
     /* hero */
-    ".crx-gg-hero{position:relative;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;padding:64px max(24px,calc(50vw - 656px)) 80px;display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:center;color:#fff;background:radial-gradient(34% 62% at 79% 56%,rgba(246,249,250,1) 0%,rgba(214,225,230,.95) 28%,rgba(150,171,181,.55) 55%,rgba(90,115,128,0) 80%),linear-gradient(90deg,#22333B 0%,#2E4550 38%,#557080 70%,#6F8895 100%)}",
+    ".crx-gg-hero{position:relative;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;padding:64px max(24px,calc(50vw - 656px)) 80px;display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:center;color:#fff;background:radial-gradient(38% 66% at 78% 56%,rgba(240,246,250,1) 0%,rgba(200,220,233,.9) 30%,rgba(140,174,198,.5) 58%,rgba(140,174,198,0) 82%),linear-gradient(90deg,#1E3550 0%,#2F5070 40%,#5F86A6 72%,#8DAEC6 100%)}",
     ".crx-gg-hero:before,.crx-gg-hero:after{content:'';position:absolute;inset:0;pointer-events:none}",
     ".crx-gg-hero:before{background-image:" + SNOW + ";background-size:83px 97px,157px 139px,61px 71px,233px 211px;background-position:7px 11px,51px 37px,13px 3px,90px 60px;opacity:.85;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.08) 0,rgba(0,0,0,.08) 45%,#000 66%);mask-image:linear-gradient(90deg,rgba(0,0,0,.08) 0,rgba(0,0,0,.08) 45%,#000 66%)}",
     ".crx-gg-hero:after{background-image:radial-gradient(rgba(255,255,255,.9) 3.5px,transparent 5px),radial-gradient(rgba(255,255,255,.8) 2.5px,transparent 4px);background-size:211px 187px,131px 163px;background-position:40px 20px,110px 90px;filter:blur(1.5px);opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 45%,#000 66%);mask-image:linear-gradient(90deg,transparent 0,transparent 45%,#000 66%)}",
     ".crx-gg-hero>*{position:relative;z-index:1}",
+    ".crx-gg-hero:before,.crx-gg-hero:after,.crx-gg-strip:before{display:none!important}",
     ".crx-gg-hero__copy{display:flex;flex-direction:column;gap:22px;align-items:flex-start}",
     ".crx-gg-hero__kick{font-size:13px;color:#fff}",
     ".crx-gg-hero h1{margin:0;font-size:clamp(52px,7vw,104px);color:#fff;text-shadow:0 2px 24px rgba(10,20,26,.35)}",
@@ -2539,7 +2541,7 @@ function crxInitGiftGuide() {
     "}",
     /* phone */
     "@media(max-width:820px){",
-    ".crx-gg-hero{grid-template-columns:1fr;padding:30px 20px 34px;gap:18px;background:radial-gradient(70% 34% at 50% 70%,rgba(246,249,250,1) 0%,rgba(214,225,230,.95) 30%,rgba(150,171,181,.5) 60%,rgba(90,115,128,0) 85%),linear-gradient(180deg,#34484F 0%,#4A6370 40%,#6F8895 100%)}",
+    ".crx-gg-hero{grid-template-columns:1fr;padding:30px 20px 34px;gap:18px;background:radial-gradient(70% 34% at 50% 68%,rgba(240,246,250,1) 0%,rgba(200,220,233,.9) 30%,rgba(140,174,198,.45) 60%,rgba(140,174,198,0) 85%),linear-gradient(180deg,#1E3550 0%,#2F5070 40%,#5F86A6 100%)}",
     ".crx-gg-hero:before,.crx-gg-hero:after{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.06) 0,rgba(0,0,0,.06) 250px,#000 330px);mask-image:linear-gradient(180deg,rgba(0,0,0,.06) 0,rgba(0,0,0,.06) 250px,#000 330px)}",
     ".crx-gg-hero__copy{display:contents}",
     ".crx-gg-hero__kick{order:1;font-size:10px}.crx-gg-hero h1{order:2}.crx-gg-hero p{order:3;font-size:15px}",
@@ -2656,7 +2658,7 @@ function crxInitGiftGuide() {
     var msg = b && b.querySelector(".main-header__nav-grid > div");
     if (!msg || msg.getAttribute("data-crx-gg")) return;
     msg.setAttribute("data-crx-gg", "1");
-    b.style.background = "#2E4550"; b.style.color = "#fff";   /* cold blue bar during the guide */
+    b.style.background = "#1E3550"; b.style.color = "#fff";   /* cold blue bar during the guide */
     Array.prototype.forEach.call(b.querySelectorAll("a"), function (x) { x.style.color = "#fff"; });
     var num = (day < 10 ? "0" : "") + day;
     msg.innerHTML = '<a href="' + PAGE + '" style="color:inherit;text-decoration:none">12 GIFTS OF CHRISTMAS · GIFT N° ' + num + " IS OPEN →</a>";
