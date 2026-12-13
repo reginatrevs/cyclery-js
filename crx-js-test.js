@@ -2516,8 +2516,15 @@ function crxInitGiftGuide() {
     ".crx-gg-shop s{color:#8a96a0;font-weight:400;margin-left:6px;font-size:12px}",
     ".crx-gg-shop__sale{color:var(--red)}",
     /* homepage strip */
-    ".crx-gg-strip{background:#EEF2F5;width:100vw;margin-left:calc(50% - 50vw);padding:22px max(20px,calc(50vw - 656px));display:flex;gap:14px 24px;align-items:center;flex-wrap:wrap}",
-    ".crx-gg-strip b{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;font-size:24px;color:var(--slate);letter-spacing:-.02em;margin-right:6px}",
+    ".crx-gg-strip{position:relative;overflow:hidden;background:#A41314;width:100vw;margin-left:calc(50% - 50vw);padding:40px max(20px,calc(50vw - 656px));display:flex;gap:18px 40px;align-items:center;justify-content:space-between;flex-wrap:wrap}",
+    ".crx-gg-strip:before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.5) 1.2px,transparent 2px),radial-gradient(rgba(255,255,255,.35) 2px,transparent 3px);background-size:83px 61px,151px 113px;background-position:11px 7px,57px 31px}",
+    ".crx-gg-strip>*{position:relative}",
+    ".crx-gg-strip__t{display:flex;flex-direction:column;gap:6px}",
+    ".crx-gg-strip__t span{font-size:14px;color:#F6D9D9}",
+    ".crx-gg-strip .crx-gg-chip{background:transparent;color:#fff;border-color:rgba(255,255,255,.6);padding:14px 20px;font-size:13px}",
+    ".crx-gg-strip .crx-gg-chip:hover{background:#fff;color:#A41314!important;border-color:#fff}",
+    ".crx-gg-strip .crx-gg-chip:first-child{background:#fff;color:#A41314!important;border-color:#fff}",
+    ".crx-gg-strip b{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;font-size:40px;line-height:.95;color:#fff;letter-spacing:-.02em}",
     ".crx-gg-strip__chips{display:flex;flex-wrap:wrap;gap:8px}",
     /* homepage: cold look on the other sections */
     "body.crx-gg-on .crx-hbb .crx-hbb__card:not(.crx-hbb__card--more){background:#1E2A33}",
@@ -2529,7 +2536,7 @@ function crxInitGiftGuide() {
     ".crx-gg-find__res{grid-template-columns:1fr;gap:10px}",
     ".crx-gg-shop{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}",
     ".crx-gg-shop a{padding:7px;font-size:10.5px}.crx-gg-shop b{font-size:12px}.crx-gg-shop s{display:block;margin:0}",
-    ".crx-gg-strip{padding:18px 16px}.crx-gg-strip b{font-size:20px;width:100%}",
+    ".crx-gg-strip{padding:28px 16px}.crx-gg-strip b{font-size:30px}.crx-gg-strip__t{width:100%}.crx-gg-strip .crx-gg-chip{padding:11px 13px;font-size:11px}",
     "}",
     /* phone */
     "@media(max-width:820px){",
@@ -2554,16 +2561,16 @@ function crxInitGiftGuide() {
   ].join("");
   if (!document.getElementById("crx-gg-css")) { var st = document.createElement("style"); st.id = "crx-gg-css"; st.textContent = css; document.head.appendChild(st); }
 
-  var WHO = [["ski", "Skier"], ["cyclist", "Cyclist"], ["commuter", "Commuter"], ["indoor", "Indoor rider"], ["unsure", "Not sure"]];
+  var WHO = [["cyclist", "Cyclist"], ["ski", "Skier"], ["commuter", "Commuter"], ["indoor", "Indoor rider"], ["unsure", "Not sure"]];
   var BUD = [["50", "Under $50"], ["100", "$50–150"], ["150", "$150+"]];
   /* "More from the shop": where the finder looks for each pick (popular, in stock, with a photo) */
   var SHOP = {
-    ski: { src: ["/ski/waxes/", "/ski/waxing-tools-and-accessories/", "/ski/bags-drink-belts/", "/sale/xc-ski/"], url: "/ski/" },
-    cyclist: { src: ["/bike/bike-accessories/", "/bike/tools-lube/", "/nutrition/"], url: "/bike/bike-accessories/" },
+    cyclist: { src: ["/bike/bike-accessories/", "/clothing/clothing-accessories/", "/bike/tools-lube/", "/nutrition/"], keep: /light|computer|bottle|cage|saddle ?bag|frame bag|pump|multi ?tool|mini ?tool|lube|wax|glove|sock|cap\b|hat\b|warmer|gel|bar\b|chew|drink mix|sunglass|bell|heart|sensor|cleaning kit|tool kit|chamois|buff|neck/i, url: "/bike/bike-accessories/" },
+    ski: { src: ["/ski/waxes/", "/ski/waxing-tools-and-accessories/", "/ski/bags-drink-belts/", "/clothing/clothing-accessories/"], keep: /wax|iron|brush|cork|kit|belt|bag|mitt|toque|headband|thermos/i, url: "/ski/" },
     commuter: { src: ["/bike/bike-accessories/"], keep: /light|lock|bell|fender|basket|bag|pannier|mirror|glove|reflect/i, url: "/bike/bike-accessories/" },
     indoor: { src: ["/bike/trainers/", "/nutrition/drink-mixes-and-powder/", "/bike/bike-accessories/"], keep: /trainer|kickr|zwift|mat|fan|sweat|heart|hrm|sensor|cadence|drink|mix|electrolyte|click|cog/i, url: "/bike/trainers/" },
-    unsure: { src: ["/clothing/clothing-accessories/", "/skin-care-clothing-care/"], url: "/clothing/clothing-accessories/" },
-    any: { src: ["/bike/bike-accessories/", "/ski/waxes/", "/clothing/clothing-accessories/"], url: "/bike/bike-accessories/" }
+    unsure: { src: ["/clothing/clothing-accessories/", "/bike/bike-accessories/", "/skin-care-clothing-care/"], keep: /sock|glove|cap\b|hat\b|toque|buff|neck|warmer|bottle|light|chamois|cream|sunglass/i, url: "/clothing/clothing-accessories/" },
+    any: { src: ["/bike/bike-accessories/", "/clothing/clothing-accessories/", "/ski/waxes/"], keep: /light|computer|bottle|cage|pump|multi ?tool|lube|glove|sock|cap\b|hat\b|toque|warmer|buff|neck|wax|sunglass|bell/i, url: "/bike/bike-accessories/" }
   };
   var JUNK = /battery|bolt|wrench|patch|tube\b|cable|housing|bearing|spoke|valve|hanger|cleat|adapter|replacement|spare|screw|washer|pad\b|chain ring|chainring|cassette|brake|derailleur|freehub|rotor|tire|tyre|bottom bracket|\bbbt?-|external bb|grips?\b|degreaser|\bgal\b|gear cover|headset|crank|stem\b|seatpost|lever/i;
   var PRICE = { "50": "&max=50", "100": "&min=50&max=150", "150": "&min=150" };
@@ -2573,7 +2580,7 @@ function crxInitGiftGuide() {
     GIFTS.forEach(function (g) { if (g.slug) skip[g.slug] = 1; });
     return Promise.all(s.src.map(function (u) {
       var key = u + (PRICE[bud] || "");
-      if (!listCache[key]) listCache[key] = getJSON(u + "?sort=popular&limit=60" + (PRICE[bud] || "")).then(function (d) {
+      if (!listCache[key]) listCache[key] = getJSON(u + "?sort=popular&limit=100" + (PRICE[bud] || "")).then(function (d) {
         var p = d.collection && d.collection.products; return p ? (Array.isArray(p) ? p : Object.keys(p).map(function (k) { return p[k]; })) : [];
       }).catch(function () { return []; });
       return listCache[key];
@@ -2586,7 +2593,7 @@ function crxInitGiftGuide() {
           var slug = String(p.url || "").replace(/^.*\//, "").replace(/\.html$/, "");
           if (out.length >= 12 || seen[p.id] || skip[slug] || !p.available || !p.image) return;
           if (s.keep && !s.keep.test(p.title || "")) return;
-          if (!(p.price && p.price.price >= 15) || JUNK.test(p.title || "")) return;   /* not gift material */
+          if (!(p.price && p.price.price >= 18) || JUNK.test(p.title || "")) return;   /* not gift material */
           seen[p.id] = 1; out.push(p);
         });
         i++;
@@ -2665,7 +2672,7 @@ function crxInitGiftGuide() {
     var gh = document.querySelector(".crx-gg-hero");
     fillTree(gh);
     document.body.className += " crx-gg-on";
-    gh.insertAdjacentHTML("afterend", '<div class="crx-gg crx-gg-strip"><b>Find their gift</b><div class="crx-gg-strip__chips">' + chipsHTML(WHO, "", "", true) + "</div></div>");
+    gh.insertAdjacentHTML("afterend", '<div class="crx-gg crx-gg-strip"><div class="crx-gg-strip__t"><b>Find their gift</b><span class="m">Who are you shopping for?</span></div><div class="crx-gg-strip__chips">' + chipsHTML(WHO, "", "", true) + "</div></div>");
     /* door crashers straight after the gift strip, before the storage + nordic tiles */
     var dc = document.querySelector(".crx-bf-homedc"), strip = document.querySelector(".crx-gg-strip");
     if (dc && strip) strip.parentNode.insertBefore(dc, strip.nextSibling);
@@ -2714,7 +2721,7 @@ function crxInitGiftGuide() {
     mount.querySelector("[data-crx-gg-today-go]").href = p.url;
   });
   /* gift finder */
-  var fWho = qWho, fBud = "";
+  var fWho = qWho || "cyclist", fBud = "";
   function renderFind() {
     var res = mount.querySelector("[data-crx-gg-res]"), none = mount.querySelector("[data-crx-gg-none]");
     Array.prototype.forEach.call(mount.querySelectorAll("[data-who]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-who") === fWho); });
