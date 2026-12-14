@@ -2358,20 +2358,20 @@ function crxInitGiftGuide() {
   var PAGE = "/service/gift-guide/";
   var CDN = "https://cdn.shoplightspeed.com/shops/635245/files/";
   var PNG = "https://reginatrevs.github.io/cyclery-js/gg/"; /* cut-out photos for the polaroids */
-  var DATES = ["Sat Dec 13", "Sun Dec 14", "Mon Dec 15", "Tue Dec 16", "Wed Dec 17", "Thu Dec 18", "Fri Dec 19", "Sat Dec 20", "Sun Dec 21", "Mon Dec 22", "Tue Dec 23", "Wed Dec 24"];
+  var DATES = ["Sun Dec 13", "Mon Dec 14", "Tue Dec 15", "Wed Dec 16", "Thu Dec 17", "Fri Dec 18", "Sat Dec 19", "Sun Dec 20", "Mon Dec 21", "Tue Dec 22", "Wed Dec 23", "Thu Dec 24"];
 
   /* The 12 gifts, in order. slug = product URL without .html. who = shown in red. why = one or two sentences. */
   var GIFTS = [
     { w: "ski", b: "150", slug: "salomon-s-max-carbon-skate-mv-boot", png: "smax", name: "Salomon S/Max Carbon skate boot", who: "For the skate skier ready to upgrade", why: "A racing skate boot at its best price this season. Sizes are limited, so check theirs first." },
     { w: "ski", b: "100", slug: "swix-tbs-pendulum-basket-kit-pro", png: "pendulum", name: "Swix TBS Pendulum Basket Kit Pro", who: "For the Nordic skier with Swix poles", why: "Three pairs of carbon pendulum baskets (leaf, paw and claw) for Swix TBS poles, so they have the right basket for every kind of snow." },
-    { w: "ski", b: "50", slug: "swix-wax-ps8-red-4c-4c-180g", png: "swixwax", name: "Swix PS8 red glide wax", who: "For the Nordic skier", why: "Glide wax for −4°C to +4°C, made for the skier who waxes their own. If they don't, gift our wax service instead." },
+    { w: "commuter cyclist", b: "50", slug: "topeak-redlite-aero-rear-light", png: "light", name: "Topeak Redlite Aero rear light", who: "For the commuter", why: "Short winter days mean riding home in the dark. A bright rear light is the most useful gift on this list." },
     { w: "cyclist commuter", b: "50", slug: "silca-super-secret-20-3oz", png: "silca", name: "Silca Super Secret drip wax", who: "For anyone who rides", why: "Keeps a chain quiet and clean for longer. Every rider uses chain lube, few buy the good stuff for themselves." },
     { w: "ski cyclist commuter", b: "50", slug: "icebreaker-merino-200-oasis-balaclava-unisex", png: "balaclava", name: "Icebreaker merino balaclava", who: "For winter riders and skiers", why: "Merino face and neck cover for cold mornings. Fits under a helmet or a toque, and works off the bike too." },
     { w: "cyclist unsure", b: "50", slug: "cyclery-racing-5-panel-hat", name: "Cyclery Racing 5 panel hat", who: "For locals and team fans", why: "A cap from the shop's own women's race team. A gift with a bit of Ottawa in it.", photo: true },
     { w: "cyclist indoor", b: "50", slug: "precision-fuel-carb-electrolyte-drink-mix-510g", png: "pfuel", name: "Precision Fuel carb & electrolyte mix", who: "For the rider who trains all winter", why: "Drink mix for long rides and indoor sessions. The stocking stuffer that always gets used." },
     { w: "indoor cyclist", b: "100", slug: "garmin-hrm-200-ant-bt", png: "hrm", name: "Garmin HRM 200 heart rate strap", who: "For the indoor rider", why: "Pairs over ANT+ and Bluetooth with their trainer app or bike computer. Makes every indoor session count." },
     { w: "cyclist", b: "100", slug: "silca-chain-waxing-system", png: "waxsys", name: "Silca chain waxing system", who: "For the tinkerer", why: "Hot wax a chain at home. A project gift they'll use all year, and a quieter, cleaner bike." },
-    { w: "ski unsure", b: "150", slug: "daehlie-mens-podium-down-jacket", png: "djacket", name: "Dæhlie Podium down jacket", who: "For anyone who's always cold", why: "A warm, light down jacket for the rink, the ski trail or the walk to work. Men's and women's." },
+    { w: "ski", b: "100", slug: "vauhti-thermo-drinkbelt-klaebo-edition", png: "drinkbelt", name: "Vauhti Thermo Drinkbelt, Klaebo Edition", who: "For the skier who goes long", why: "An insulated bottle belt that keeps drinks warm on cold days, with a zip pocket for snacks. Klæbo approved." },
     { w: "cyclist", b: "50", slug: "elite-vico-carbon-cage", png: "cage", name: "Elite Vico Carbon bottle cage", who: "For the road rider", why: "A light carbon cage that holds bottles tight on rough roads. Easy to fit, easy to wrap, and every bike needs two." },
     { w: "unsure ski cyclist commuter indoor", b: "50 100 150", card: true, name: "Cyclery gift card, any amount", url: "/giftcard/", who: "For anyone you're not sure about", why: "Christmas Eve and still stuck? Any amount, in store or online. They pick, you're the hero." }
   ];
@@ -2695,7 +2695,7 @@ function crxInitGiftGuide() {
   var nextG = null; /* no "come back tomorrow" card */
   var html = heroHTML(false) +
     '<div class="crx-gg">' +
-    '<section class="crx-gg-sec" id="today"><div class="crx-gg-head"><div><span class="m">Gift N° ' + tnum + " of 12 · " + DATES[t] + '</span><h2 class="d">Today\'s gift</h2></div></div>' +
+    '<section class="crx-gg-sec" id="today"><div class="crx-gg-head"><div><h2 class="d">Today\'s gift</h2></div></div>' +
     '<div class="crx-gg-today"><div data-crx-gg-today-pol></div><div class="crx-gg-today__txt">' +
     '<span class="crx-gg-today__who m">' + esc(tg.who) + '</span><div class="crx-gg-today__name d" data-crx-gg-today-name></div>' +
     '<span class="m" style="font-size:12px;color:var(--steel)">Why it\'s a good gift</span><div class="crx-gg-today__why">' + esc(tg.why) + "</div>" +
