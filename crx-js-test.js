@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
   crxInitProductRows();
   crxInitBlackFriday();
   crxInitGiftGuide();
+  crxInitQuoteForm();
 });
 
 /* ───────────────────────────────────────────────────
@@ -2786,5 +2787,322 @@ function crxInitGiftGuide() {
       var nm = it.querySelector("[data-crx-gg-name]"); nm.textContent = p.name; nm.href = p.url;
       it.querySelector("[data-crx-gg-price]").innerHTML = priceHTML(p);
     });
+  });
+}
+
+/* ───────────────────────────────────────────────────
+   11. BIKE QUOTE FORM  (product pages, no checkout)
+   Shows on the product page whose link matches `slug`.
+   No HTML to paste. The Lightspeed item needs: no variants,
+   stock 0, backorders OFF (so there is no Add to cart).
+
+   TO ADD A BIKE: copy the elara block in CRX_QUOTE_BIKES and
+   change slug, name, builds, prices and options.
+   live: false = hidden from customers. Preview it on any
+   product page by adding ?crxquote=elara to the link.
+   ─────────────────────────────────────────────────── */
+var CRX_QUOTE_ENDPOINT = "https://script.google.com/macros/s/AKfycbxYitQDkkyMqoFSKfMMdnRd4gHhCgDnM8XnOKbqzaDhqjZIodHEj5W1c_IFpYkHmSiU/exec"; /* Google Apps Script web app link, ends in /exec */
+
+var CRX_QUOTE_BIKES = {
+  elara: {
+    live: false,
+    slug: "factor-elara", /* product link without .html */
+    name: "Factor Elara",
+    /* Folder with one photo per combination, named build-wheels-colour.jpg,
+       e.g. force-46-virescent-blue.jpg. Use "" to keep the normal product photos. */
+    photos: "https://reginatrevs.github.io/cyclery-js/elara/",
+    /* price[wheels] in CAD, matched to Factor Canada on Dec 17, 2026 */
+    builds: [
+      { id: "force",  label: "SRAM Force XPLR",       price: { "46": 12199, "64": 12900 } },
+      { id: "record", label: "Campagnolo Record 13x", price: { "46": 12900, "64": 13599 } },
+      { id: "red",    label: "SRAM Red XPLR",         price: { "46": 14499, "64": 15199 } }
+    ],
+    buildNote: "All builds include a power meter.",
+    wheels: [
+      { id: "46", label: "Black Inc 46" },
+      { id: "64", label: "Black Inc 64" }
+    ],
+    /* preselect: first choice starts picked. notSure: adds a "Not sure" button. notFor: build ids that can't have that choice. */
+    options: [
+      { label: "Colour", choices: ["Virescent Blue", "Matte Carbon"], preselect: true },
+      { label: "Frame size", choices: ["49", "52", "54", "56", "58", "61"], notSure: true },
+      { label: "Crank length", choices: ["165 mm", "170 mm", { label: "172.5 mm", notFor: ["record"] }], notSure: true },
+      { label: "Bar width", choices: ["36 cm", "38 cm", "40 cm"], notSure: true, note: "One-piece AB07 bar and stem." },
+      { label: "Stem length", choices: ["80 mm", "90 mm", "100 mm", "110 mm", "120 mm", "130 mm", "140 mm"], notSure: true },
+      { label: "Seatpost setback", choices: ["0 mm", "20 mm"], notSure: true }
+    ],
+    upgrades: [] /* e.g. { label: "AB03 bar and stem with extensions", price: 230 } */
+  }
+};
+
+function crxInitQuoteForm() {
+  var SHOP_EMAIL = "sales@thecyclery.ca", SHOP_PHONE = "(613) 730-2856";
+  var slug = location.pathname.split("/").pop().replace(/\.html$/, "");
+  var preview = (location.search.match(/[?&]crxquote=([a-z0-9-]+)/) || [])[1];
+  var key = Object.keys(CRX_QUOTE_BIKES).filter(function (k) {
+    var b = CRX_QUOTE_BIKES[k];
+    return preview ? k === preview : b.live && b.slug === slug;
+  })[0];
+  var priceWrap = document.querySelector(".product__price-wrapper");
+  if (!key || !priceWrap) return;
+
+  var bike = CRX_QUOTE_BIKES[key];
+  var column = priceWrap.parentNode.parentNode;
+  var cartForm = document.getElementById("product_configure_form");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function money(n) { return "C$" + String(n).replace(/\B(?=(\d{3})+$)/g, ","); }
+  function radio(name, value, label, extra, checked) {
+    return '<label class="crx-fq__opt"><input type="radio" name="' + name + '" value="' + esc(value) + '"' + (checked ? " checked" : "") + '>' +
+      '<span class="crx-fq__box"><span>' + esc(label) + '</span>' + (extra || "") + '</span></label>';
+  }
+  function group(name, title, note, inner, cls) {
+    return '<fieldset class="crx-fq__group" data-group="' + name + '"><legend>' + esc(title) + '</legend>' +
+      (note ? '<p class="crx-fq__note">' + esc(note) + '</p>' : "") +
+      '<div class="crx-fq__opts ' + (cls || "") + '">' + inner + '</div>' +
+      '<p class="crx-fq__err" hidden></p></fieldset>';
+  }
+  function field(name, label, type, auto, required, max) {
+    return '<label class="crx-fq__field"><span>' + label + (required ? "" : " (optional)") + '</span>' +
+      '<input name="' + name + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + max + '"' + (required ? " required" : "") + '></label>';
+  }
+
+  var html =
+    '<div class="crx-fq__pick"><h2 class="crx-fq__title">Choose your build</h2>' +
+    '<img class="crx-fq__photo crx-fq__photo--small" alt="" hidden>' +
+    group("build", "Build", bike.buildNote, bike.builds.map(function (b, i) {
+      return radio("build", b.id, b.label, '<b data-build-price="' + b.id + '"></b>', i === 0);
+    }).join(""), "crx-fq__opts--rows") +
+    group("wheels", "Wheels", "Price is for the full bike with these wheels.", bike.wheels.map(function (w, i) {
+      return radio("wheels", w.id, w.label, '<b data-wheel-price="' + w.id + '"></b>', i === 0);
+    }).join(""), "crx-fq__opts--rows") +
+    bike.options.map(function (o, i) {
+      return group("o" + i, o.label, o.note, o.choices.map(function (c, n) {
+        var label = c.label || c;
+        return radio("o" + i, label, label, "", o.preselect && n === 0);
+      }).join("") + (o.notSure ? radio("o" + i, "Not sure", "Not sure") : ""));
+    }).join("") +
+    (bike.upgrades.length ? group("upgrades", "Upgrades", "", bike.upgrades.map(function (u, i) {
+      return '<label class="crx-fq__opt"><input type="checkbox" name="u' + i + '"><span class="crx-fq__box"><span>' +
+        esc(u.label) + '</span><b>+' + money(u.price) + '</b></span></label>';
+    }).join(""), "crx-fq__opts--rows") : "") +
+    '<div class="crx-fq__total"><span>Estimated price</span><strong data-total aria-live="polite"></strong>' +
+      '<small>CAD, plus tax. We confirm the final price and timing in your quote.</small></div></div>' +
+    '<h2 class="crx-fq__title">Where do we send your quote?</h2>' +
+    field("name", "Name", "text", "name", true, 100) +
+    field("email", "Email", "email", "email", true, 200) +
+    field("phone", "Phone", "tel", "tel", false, 40) +
+    '<label class="crx-fq__field"><span>Notes (optional)</span><textarea name="notes" rows="4" maxlength="2000"></textarea></label>' +
+    '<p class="crx-fq__hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>' +
+    '<button type="submit" class="crx-fq__submit">Request a quote</button>' +
+    '<p class="crx-fq__small">No payment required. We\'ll review your request and contact you with next steps.</p>' +
+    '<p class="crx-fq__status" role="alert"></p>';
+
+  var form = document.createElement("form");
+  form.className = "crx-fq";
+  form.noValidate = true;
+  form.innerHTML = html;
+
+  var style = document.createElement("style");
+  style.textContent =
+    '.crx-fq{margin:0 0 32px;color:#111;font-size:16px;line-height:1.45}' +
+    '.crx-fq *{box-sizing:border-box}' +
+    '.crx-fq [hidden]{display:none!important}' +
+    '.crx-fq__title{font-size:22px;font-weight:800;margin:28px 0 16px;line-height:1.2}' +
+    '.crx-fq__group{border:0;margin:0 0 22px;padding:0;min-width:0}' +
+    '.crx-fq__group legend{font-size:16px;font-weight:700;margin:0 0 8px;padding:0}' +
+    '.crx-fq__note{font-size:14px;color:#555;margin:0 0 8px}' +
+    '.crx-fq__opts{display:flex;flex-wrap:wrap;gap:8px}' +
+    '.crx-fq__opts--rows{flex-direction:column}' +
+    '.crx-fq__opt{position:relative;display:block;margin:0;cursor:pointer}' +
+    '.crx-fq__opt input{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0;opacity:0;cursor:pointer}' +
+    '.crx-fq__box{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;min-width:56px;padding:10px 16px;border:1px solid #8a8a8a;background:#fff}' +
+    '.crx-fq__opts:not(.crx-fq__opts--rows) .crx-fq__box{justify-content:center}' +
+    '.crx-fq__box b{font-weight:700;white-space:nowrap}' +
+    '.crx-fq__opt:hover .crx-fq__box{border-color:#111}' +
+    '.crx-fq__opt input:checked+.crx-fq__box{border-color:#111;background:#111;color:#fff}' +
+    '.crx-fq__opt input:focus-visible+.crx-fq__box{outline:3px solid #A41314;outline-offset:2px}' +
+    '.crx-fq__opt input:disabled{cursor:not-allowed}' +
+    '.crx-fq__opt input:disabled+.crx-fq__box{border-color:#ccc;background:#f3f3f3;color:#767676;text-decoration:line-through}' +
+    '.crx-fq__err{color:#A41314;font-weight:700;font-size:15px;margin:8px 0 0}' +
+    '.crx-fq__total{border-top:2px solid #111;border-bottom:1px solid #ccc;padding:16px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}' +
+    '.crx-fq__total span{font-weight:700}.crx-fq__total strong{font-size:26px;font-weight:800}' +
+    '.crx-fq__total small{flex-basis:100%;font-size:14px;color:#555}' +
+    '.crx-fq__field{display:block;margin:0 0 16px}' +
+    '.crx-fq__field span{display:block;font-weight:700;margin:0 0 6px}' +
+    '.crx-fq__field input,.crx-fq__field textarea{display:block;width:100%;min-height:48px;padding:10px 12px;border:1px solid #8a8a8a;border-radius:0;background:#fff;color:#111;font:inherit}' +
+    '.crx-fq__field input:focus,.crx-fq__field textarea:focus{outline:3px solid #A41314;outline-offset:1px}' +
+    '.crx-fq__hp{position:absolute!important;left:-9999px}' +
+    '.crx-fq__submit{display:block;width:100%;min-height:54px;border:0;border-radius:0;background:#A41314;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}' +
+    '.crx-fq__submit:hover{background:#86090a}.crx-fq__submit:disabled{background:#767676;cursor:wait}' +
+    '.crx-fq__small{font-size:14px;color:#555;margin:8px 0 0}' +
+    '.crx-fq__status{font-weight:700;color:#A41314;margin:12px 0 0}.crx-fq__status:empty{display:none}' +
+    '.crx-fq__done{border:2px solid #111;padding:24px}.crx-fq__done h2{margin-top:0}.crx-fq__done p{margin:0 0 8px}' +
+    /* Photo follows the customer: beside the options on desktop, above them on phones */
+    /* The theme's overflow:hidden on body stops sticky photos; clip still prevents sideways scroll */
+    'html,body{overflow-x:clip!important;overflow-y:visible!important}' +
+    '.crx-fq__photo{display:block;width:100%;height:auto;background:#fff}' +
+    '.crx-fq__photo[hidden]{display:none}' +
+    '.crx-fq__photo--big{position:sticky;top:24px}' +
+    '.crx-fq__photo--small{position:sticky;top:0;z-index:5;max-height:30vh;object-fit:contain;padding:8px 0;margin:0 0 12px;border-bottom:1px solid #ccc}' +
+    '@media(min-width:1024px){.crx-fq .crx-fq__photo--small{display:none}}' +
+    '@media(max-width:1023px){.crx-fq__photo--big{display:none}}' +
+    '.crx-fq-hide{display:none!important}';
+  document.head.appendChild(style);
+
+  /* Replace the cart form and the "out of stock" line with the quote form */
+  if (cartForm) cartForm.classList.add("crx-fq-hide");
+  var stock = column.querySelector(".out-of-stock");
+  if (stock) stock.classList.add("crx-fq-hide");
+  column.insertBefore(form, cartForm && cartForm.parentNode === column ? cartForm : priceWrap.parentNode.nextSibling);
+
+  var totalEl = form.querySelector("[data-total]");
+  var pagePrice = priceWrap.querySelector(".product__price");
+  var statusEl = form.querySelector(".crx-fq__status");
+  var button = form.querySelector(".crx-fq__submit");
+  var requestId = null;
+
+  /* Photo that matches the picked build, wheels and colour */
+  var gallery = document.querySelector(".js-thumbslide");
+  var small = form.querySelector(".crx-fq__photo--small"), big = null, wanted = "";
+  function showPhoto() {
+    if (!bike.photos) return;
+    var colour = bike.options.map(function (o) { return o.label; }).indexOf("Colour");
+    var pickedColour = picked("o" + colour);
+    var src = bike.photos + [picked("build"), picked("wheels"), pickedColour.toLowerCase().replace(/ /g, "-")].join("-") + ".jpg";
+    if (src === wanted) return;
+    wanted = src;
+    var img = new Image();
+    img.onload = function () {
+      if (src !== wanted) return; /* they already picked something else */
+      if (!big && gallery) { /* swap out the normal gallery only once a photo has really loaded */
+        big = document.createElement("img");
+        big.className = "crx-fq__photo crx-fq__photo--big";
+        gallery.parentNode.insertBefore(big, gallery);
+        gallery.classList.add("crx-fq-hide");
+      }
+      [big, small].forEach(function (el) {
+        if (!el) return;
+        el.src = src; el.hidden = false;
+        el.alt = [bike.name, pickedColour, byId(bike.builds, picked("build")).label, byId(bike.wheels, picked("wheels")).label].join(", ");
+      });
+    };
+    img.src = src;
+  }
+
+  function picked(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function showError(name, msg) {
+    var el = form.querySelector('[data-group="' + name + '"] .crx-fq__err');
+    el.textContent = msg; el.hidden = !msg;
+  }
+  function total() {
+    var sum = byId(bike.builds, picked("build")).price[picked("wheels")];
+    bike.upgrades.forEach(function (u, i) { if (form.elements["u" + i].checked) sum += u.price; });
+    return sum;
+  }
+  function update() {
+    var build = byId(bike.builds, picked("build")), wheels = picked("wheels");
+    bike.builds.forEach(function (b) {
+      form.querySelector('[data-build-price="' + b.id + '"]').textContent = money(b.price[wheels]);
+    });
+    bike.wheels.forEach(function (w) {
+      form.querySelector('[data-wheel-price="' + w.id + '"]').textContent = money(build.price[w.id]);
+    });
+    /* Switch off choices this build can't have, and clear them if they were picked */
+    bike.options.forEach(function (o, i) {
+      o.choices.forEach(function (c, n) {
+        if (!c.notFor) return;
+        var input = form.querySelectorAll('input[name="o' + i + '"]')[n];
+        var blocked = c.notFor.indexOf(build.id) > -1;
+        if (blocked && input.checked) {
+          input.checked = false;
+          showError("o" + i, c.label + " isn't available with " + build.label + ". Please pick another.");
+        }
+        input.disabled = blocked;
+      });
+    });
+    totalEl.textContent = money(total());
+    if (pagePrice) pagePrice.textContent = money(total());
+    showPhoto();
+  }
+
+  form.addEventListener("change", function (e) {
+    requestId = null; /* edited, so it counts as a new request */
+    if (/^o\d+$/.test(e.target.name)) showError(e.target.name, "");
+    update();
+  });
+  update();
+
+  function problem() {
+    var first = null;
+    bike.options.forEach(function (o, i) {
+      var missing = !picked("o" + i);
+      showError("o" + i, missing ? "Please pick one." : "");
+      if (missing && !first) first = { el: form.querySelector('[data-group="o' + i + '"] input:not(:disabled)'), msg: "Please choose: " + o.label + "." };
+    });
+    if (first) return first;
+    if (!form.elements.name.value.trim()) return { el: form.elements.name, msg: "Please add your name." };
+    var mail = form.elements.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return { el: form.elements.email, msg: "Please add an email like name@example.com." };
+    return null;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (button.disabled) return;
+    statusEl.textContent = "";
+    var p = problem();
+    if (p) {
+      statusEl.textContent = p.msg;
+      p.el.focus({ preventScroll: true });
+      (p.el.closest(".crx-fq__group") || p.el).scrollIntoView({ block: "center" });
+      return;
+    }
+
+    var options = { "Build": byId(bike.builds, picked("build")).label, "Wheels": byId(bike.wheels, picked("wheels")).label };
+    bike.options.forEach(function (o, i) { options[o.label] = picked("o" + i); });
+    if (bike.upgrades.length) options["Upgrades"] = bike.upgrades.filter(function (u, i) { return form.elements["u" + i].checked; })
+      .map(function (u) { return u.label; }).join(", ") || "None";
+
+    /* Same id on a retry, so the sheet never gets the request twice */
+    requestId = requestId || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    var data = {
+      id: requestId, bike: bike.name, options: options, estimate: total(), page: location.origin + location.pathname,
+      name: form.elements.name.value.trim(), email: form.elements.email.value.trim(),
+      phone: form.elements.phone.value.trim(), notes: form.elements.notes.value.trim(),
+      website: form.elements.website.value
+    };
+
+    button.disabled = true;
+    button.textContent = "Sending\u2026";
+    var stop = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
+
+    (CRX_QUOTE_ENDPOINT
+      /* A plain string body avoids a CORS preflight, which Apps Script can't answer */
+      ? fetch(CRX_QUOTE_ENDPOINT, { method: "POST", body: JSON.stringify(data), signal: stop ? stop.signal : undefined })
+      : Promise.reject(new Error("CRX_QUOTE_ENDPOINT is empty"))
+    ).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.ok) throw new Error(res.error || "not saved");
+      var done = document.createElement("div");
+      done.className = "crx-fq crx-fq__done";
+      done.tabIndex = -1;
+      done.innerHTML = '<h2 class="crx-fq__title">Thanks, we got your request.</h2><p>' + esc(bike.name) + ", " + esc(options.Build) +
+        ", estimated at " + money(data.estimate) + ' plus tax.</p><p>We\'ll get in touch with your quote. Questions? Call ' + SHOP_PHONE + '.</p>';
+      form.parentNode.replaceChild(done, form);
+      done.focus({ preventScroll: true });
+      done.scrollIntoView({ block: "center" });
+    }).catch(function (err) {
+      if (window.console) console.error("Quote form:", err);
+      statusEl.textContent = "That didn't send. Please try again, or contact us at " + SHOP_EMAIL + " or " + SHOP_PHONE + ". Your choices are still here.";
+      button.disabled = false;
+      button.textContent = "Request a quote";
+    }).then(function () { clearTimeout(timer); });
   });
 }
