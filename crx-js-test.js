@@ -2805,7 +2805,7 @@ var CRX_QUOTE_ENDPOINT = "https://script.google.com/macros/s/AKfycbxYitQDkkyMqoF
 
 var CRX_QUOTE_BIKES = {
   elara: {
-    live: false,
+    live: true,
     slug: "factor-elara", /* product link without .html */
     name: "Factor Elara",
     /* Folder with one photo per combination, named build-wheels-colour.jpg,
