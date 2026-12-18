@@ -2889,7 +2889,7 @@ function crxInitQuoteForm() {
         esc(u.label) + '</span><b>+' + money(u.price) + '</b></span></label>';
     }).join(""), "crx-fq__opts--rows") : "") +
     '<div class="crx-fq__total"><span>Estimated price</span><strong data-total aria-live="polite"></strong>' +
-      '<small>CAD, plus tax. We confirm the final price and timing in your quote.</small></div></div>' +
+      '<small>CAD, plus tax. Estimate only. Prices and availability may change.</small></div></div>' +
     '<h2 class="crx-fq__title">Where do we send your quote?</h2>' +
     field("name", "Name", "text", "name", true, 100) +
     field("email", "Email", "email", "email", true, 200) +
