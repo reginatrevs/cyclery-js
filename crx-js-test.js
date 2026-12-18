@@ -1805,6 +1805,8 @@ function crxInitBlackFriday() {
   var pageMount = document.querySelector(".crx-bfp-mount");
   var live = crxBFLive();
   if (!pageMount && !live && !isHome) return;
+  /* Cyber Monday is over: the old landing page sends people to the homepage (preview with ?crxbf=preview still works) */
+  if (pageMount && !live) { location.replace("/"); return; }
 
   var DC = {};
   (window.CRX_DOOR_CRASHERS || []).forEach(function (d) { if (d.slug) DC[d.slug] = d; });
@@ -2236,7 +2238,7 @@ function crxInitBlackFriday() {
     var m = document.querySelector(".crx-hp-bont-mount");
     var h = m && m.querySelector(".crx-hpr__head");
     if (!h) return false;
-    if (!h.querySelector(".crx-hpr__all")) h.insertAdjacentHTML("beforeend", '<a class="crx-hpr__all" href="' + PAGE + '#bont">Shop Bont →</a>');
+    if (!h.querySelector(".crx-hpr__all")) h.insertAdjacentHTML("beforeend", '<a class="crx-hpr__all" href="/brands/bont-cycling/">Shop Bont →</a>');
     var g = m.querySelector(".crx-hpr__grid");
     if (g && !g.querySelector(".crx-hpr-info")) {
       g.className = g.className.replace(/\s*crx-hpr__grid--n\d/g, "");
@@ -2289,7 +2291,7 @@ function crxInitBlackFriday() {
       dcAt.insertAdjacentHTML("afterend",
         '<div class="crx-bf crx-bf-homedc"><section class="crx-hpr" id="crx-bf-home-dc"><div class="crx-hpr__head"><div>' +
         '<p class="crx-hpr__kicker">One-off frames &amp; bikes<span data-crx-bf-dcup></span></p><h2 class="crx-hpr__title">Door crashers</h2>' +
-        '</div><a class="crx-hpr__all" href="' + PAGE + '#door-crashers">See all →</a></div><div class="crx-hpr__grid"></div></section></div>');
+        '</div></div><div class="crx-hpr__grid"></div></section></div>');
       loadSection(SECTIONS[0]).then(function (items) {
         var g = document.querySelector("#crx-bf-home-dc .crx-hpr__grid"), up = 0;
         items.forEach(function (p) { var o = p.price.price_old, v = p.price.price; if (o > v) up = Math.max(up, Math.round((1 - v / o) * 100)); });
