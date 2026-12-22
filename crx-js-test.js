@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
   crxInitProductRows();
   crxInitBlackFriday();
   crxInitGiftGuide();
+  crxInitHolidayHours();
   crxInitQuoteForm();
 });
 
@@ -3107,4 +3108,87 @@ function crxInitQuoteForm() {
       button.textContent = "Request a quote";
     }).then(function () { clearTimeout(timer); });
   });
+}
+
+/* ───────────────────────────────────────────────────
+   11. HOLIDAY HOURS (shows Dec 21 to Jan 1, then hides itself)
+   Homepage: a band under the gift finder (or under the hero after Dec 24).
+   Gift guide page: above "Last minute? / Returns".
+   After Dec 24 the top message bar shows the next holiday hours.
+   Edit HOURS below if anything changes.
+   ─────────────────────────────────────────────────── */
+function crxInitHolidayHours() {
+  var START = Date.parse("2026-12-21T00:00:00-05:00");
+  var END = Date.parse("2027-01-02T00:00:00-05:00");
+  var HOURS = [
+    { mon: "Dec", d: "24", wd: "Thu", t: "10 to 2" },
+    { mon: "Dec", d: "25", wd: "Fri", t: "Closed" },
+    { mon: "Dec", d: "26", wd: "Sat", t: "Closed" },
+    { mon: "Dec", d: "31", wd: "Thu", t: "10 to 4" },
+    { mon: "Jan", d: "1", wd: "Fri", t: "Closed" }
+  ];
+  var now = Date.now();
+  if (now < START || now >= END) return;
+  /* a day drops off once it's over */
+  var left = HOURS.filter(function (h) {
+    var y = h.mon === "Jan" ? "2027-01-" : "2026-12-";
+    return now < Date.parse(y + ("0" + h.d).slice(-2) + "T00:00:00-05:00") + 864e5;
+  });
+  if (!left.length) return;
+
+  if (!document.getElementById("crx-hh-css")) {
+    var st = document.createElement("style"); st.id = "crx-hh-css";
+    st.textContent = [
+      ".crx-hh{grid-column:1/-1;background:#000;color:#fff!important;text-decoration:none!important;padding:32px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px 40px;flex-wrap:wrap}",
+      ".crx-hh__txt{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left}",
+      ".crx-hh__tag{background:#A8141C;color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px}",
+      ".crx-hh__head{font-size:clamp(26px,3.2vw,40px);font-weight:900;font-style:italic;line-height:1;max-width:14ch}",
+      ".crx-hh__cal{display:flex;gap:12px;flex-wrap:wrap}",
+      ".crx-hh__go{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid #E4FF3A;padding-bottom:2px}",
+      ".crx-hh--page{margin:24px 0 32px;flex-direction:column;align-items:flex-start;padding:28px 24px}.crx-hh--page .crx-hh__cal{width:100%}",
+      ".crx-hh__day{width:96px;background:#fff;color:#111;text-align:center;display:flex;flex-direction:column}",
+      ".crx-hh__mon{background:#A8141C;color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:5px 0}",
+      ".crx-hh__d{font-size:40px;font-weight:900;line-height:1;padding:10px 0 2px}",
+      ".crx-hh__wd{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#666}",
+      ".crx-hh__t{font-size:13px;font-weight:700;padding:8px 4px 10px}",
+      ".crx-hh__day--closed{background:#2A2A2A;color:#9A9A9A}.crx-hh__day--closed .crx-hh__mon{background:#444}.crx-hh__day--closed .crx-hh__wd{color:#777}",
+      "@media(max-width:820px){.crx-hh{padding:22px 16px;flex-direction:column;align-items:flex-start}.crx-hh__cal{gap:6px;width:100%;flex-wrap:nowrap}.crx-hh__day{flex:1;width:auto;min-width:0}.crx-hh__d{font-size:26px;padding:7px 0 1px}.crx-hh__mon,.crx-hh__wd{font-size:9px}.crx-hh__t{font-size:11px;padding:6px 2px 8px}}"
+    ].join("");
+    document.head.appendChild(st);
+  }
+
+  /* homepage: a third, full width tile under the storage + nordic tiles (not clickable) */
+  function cal() {
+    return '<div class="crx-hh__cal">' + left.map(function (h) {
+      return '<div class="crx-hh__day' + (h.t === "Closed" ? " crx-hh__day--closed" : "") + '"><span class="crx-hh__mon">' + h.mon + '</span><span class="crx-hh__d">' + h.d +
+        '</span><span class="crx-hh__wd">' + h.wd + '</span><span class="crx-hh__t">' + h.t + "</span></div>";
+    }).join("") + "</div>";
+  }
+  var grid = document.querySelector(".crx-lrfs__grid");
+  if (grid && !grid.querySelector(".crx-hh")) {
+    grid.insertAdjacentHTML("beforeend",
+      '<a class="crx-hh" href="/service/about/#holiday-hours"><div class="crx-hh__txt"><span class="crx-hh__tag">Holiday hours</span><span class="crx-hh__head">Plan your last minute visit.</span>' +
+      '<span class="crx-hh__go">All our hours →</span></div>' + cal() + "</a>");
+  }
+
+  /* About us page: holiday hours right under the regular hours */
+  if (/^\/service\/about\/?$/.test(location.pathname) && !document.getElementById("holiday-hours")) {
+    var lists = document.querySelectorAll(".text-page__content ul"), after = null;
+    Array.prototype.forEach.call(lists, function (u) { if (!after && /saturday|sunday/i.test(u.textContent)) after = u; });
+    var html = '<div id="holiday-hours" class="crx-hh crx-hh--page"><div class="crx-hh__txt"><span class="crx-hh__tag">Holiday hours 2026</span>' +
+      '<span class="crx-hh__head">Plan your last minute visit.</span></div>' + cal() + "</div>";
+    if (after) after.insertAdjacentHTML("afterend", html);
+    else { var tc = document.querySelector(".text-page__content .text-component"); if (tc) tc.insertAdjacentHTML("afterbegin", html); }
+    if (location.hash === "#holiday-hours") setTimeout(function () { var e = document.getElementById("holiday-hours"); if (e) e.scrollIntoView({ block: "center" }); }, 200);
+  }
+
+  /* top bar: once the gift guide is over, show the next holiday hours */
+  if (!window.crxGGOn) {
+    var bar = document.querySelector(".main-header__top-section");
+    var msg = bar && bar.querySelector(".main-header__nav-grid > div");
+    if (msg && !msg.getAttribute("data-crx-hh")) {
+      msg.setAttribute("data-crx-hh", "1");
+      msg.textContent = "HOLIDAY HOURS · " + left.slice(0, 2).map(function (h) { return (h.mon + " " + h.d + " " + h.t).toUpperCase(); }).join(" · ");
+    }
+  }
 }
