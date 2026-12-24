@@ -2359,7 +2359,7 @@ function crxInitBlackFriday() {
    ─────────────────────────────────────────────────── */
 function crxInitGiftGuide() {
   var START = Date.parse("2026-12-13T00:00:00-05:00");
-  var END = Date.parse("2026-12-25T00:00:00-05:00");
+  var END = Date.parse("2026-12-24T00:00:00-05:00");   /* ended early: Boxing Day takes over on Dec 24 */
   var PAGE = "/service/gift-guide/";
   var CDN = "https://cdn.shoplightspeed.com/shops/635245/files/";
   var PNG = "https://reginatrevs.github.io/cyclery-js/gg/"; /* cut-out photos for the polaroids */
@@ -2385,7 +2385,11 @@ function crxInitGiftGuide() {
   var now = Date.now();
   var day = qs ? Math.min(12, Math.max(1, +qs[1])) : Math.floor((now - START) / 864e5) + 1;
   var active = !!qs || (now >= START && now < END);
-  if (!active) return;
+  if (!active) {
+    /* guide is over: its page sends people to the homepage (preview with ?crxgg=5 still works) */
+    if (now >= END && document.querySelector(".crx-gg-mount")) location.replace("/");
+    return;
+  }
   if (day > 12) day = 12;
   window.crxGGOn = true;
 
@@ -3420,9 +3424,11 @@ function crxInitBoxingDay() {
   /* ── top bar ── */
   var bar = document.querySelector(".main-header__top-section");
   var msg = bar && bar.querySelector(".main-header__nav-grid > div");
-  if (msg && mode === "sale") {
+  if (msg) {
     bar.style.background = "#000"; bar.style.color = NEON;
-    msg.innerHTML = '<a href="' + PAGE + '" style="color:inherit;text-decoration:none">BOXING DAY · 20% OFF SKI GEAR &amp; SKI CLOTHING · CODE ' + CODE + " AT CHECKOUT →</a>";
+    msg.innerHTML = '<a href="' + PAGE + '" style="color:inherit;text-decoration:none">' + (mode === "sale"
+      ? "BOXING DAY · 20% OFF SKI GEAR &amp; SKI CLOTHING · CODE " + CODE + " AT CHECKOUT →"
+      : "BOXING DAY SALE STARTS AT MIDNIGHT · 20% OFF SKI GEAR &amp; SKI CLOTHING · ONLINE ONLY →") + "</a>";
   }
 
   /* ── homepage ── */
@@ -3433,9 +3439,9 @@ function crxInitBoxingDay() {
     anchor.insertAdjacentHTML("beforebegin", banner(mode, true));
     var hero = document.querySelector("[data-crx-bx-hero]");
     wire(hero, true);
+    if (winter) winter.style.display = "none";   /* the Boxing Day banner is the homepage hero from Dec 24 */
+    if (gg) gg.style.display = "none";
     if (mode === "sale") {
-      if (winter) winter.style.display = "none";
-      if (gg) gg.style.display = "none";
       hero.insertAdjacentHTML("afterend",
         '<div class="crx-bx crx-bx-wrap"><div class="crx-bx-tiles">' +
         '<a class="crx-bx-tile" href="' + PAGE + '#ski-hardgoods"><img src="' + IMG + 'smax.png" alt=""><span><b>Ski hardgoods</b><em>Skis, boots, bindings, poles →</em></span></a>' +
