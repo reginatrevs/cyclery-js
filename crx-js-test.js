@@ -3482,6 +3482,10 @@ function crxInitBoxingDay() {
     wire(hero, true);
     if (winter) winter.style.display = "none";   /* the Boxing Day banner is the homepage hero from Dec 24 */
     if (gg) gg.style.display = "none";
+    if (mode === "count") {                       /* door crashers stay on top, right under the banner */
+      var dcc = document.querySelector(".crx-bf-homedc");
+      if (dcc) hero.parentNode.insertBefore(dcc, hero.nextSibling);
+    }
     if (mode === "sale") {
       hero.insertAdjacentHTML("afterend",
         '<div class="crx-bx crx-bx-wrap"><div class="crx-bx-tiles">' +
