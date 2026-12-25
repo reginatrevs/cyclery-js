@@ -3298,6 +3298,15 @@ function crxInitBoxingDay() {
     "@keyframes crxbxo0{0%{opacity:1;transform:scale(1)}25%{opacity:1;transform:scale(1.03)}33%{opacity:0;transform:scale(1.08)}92%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}",
     "@media (prefers-reduced-motion:reduce){.crx-bx-o img{animation:none}}",
     ".crx-bx-row{margin-top:44px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:28px}",
+    ".crx-bx-pp{margin:0 0 24px;background:#000;color:#fff;padding:16px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center}",
+    ".crx-bx-pp__t{background:" + NEON + ";color:#000;" + FI + "font-weight:800;font-size:18px;padding:6px 10px;grid-row:span 2}",
+    ".crx-bx-pp__p{" + FI + "font-weight:800;font-size:22px;color:" + NEON + "}.crx-bx-pp__p del{color:#9A9A9A;font-weight:500;font-size:15px;margin-left:8px}",
+    ".crx-bx-pp__n{font-size:13px;line-height:1.35;color:#DADADA}",
+    ".crx-bx-pp__c{grid-row:span 2;border:2px dashed " + NEON + ";background:transparent;color:" + NEON + ";" + FI + "font-weight:800;font-size:15px;padding:10px 12px;cursor:pointer;white-space:nowrap}",
+    ".crx-bx-pp__c:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+    ".crx-bx-ct{margin:0 0 14px;background:#000;color:#fff;padding:12px 14px;font-size:13px;line-height:1.4}.crx-bx-ct b{color:" + NEON + "}",
+    ".crx-bx-ct button{margin-top:8px;border:2px dashed " + NEON + ";background:transparent;color:" + NEON + ";font-weight:800;font-size:13px;padding:6px 10px;cursor:pointer}",
+    "@media(max-width:600px){.crx-bx-pp{grid-template-columns:auto 1fr;align-items:center}.crx-bx-pp__t{grid-row:auto;justify-self:start}.crx-bx-pp__n{grid-column:1 / -1}.crx-bx-pp__c{grid-row:auto;grid-column:1 / -1}}",
     ".crx-bx-row--one{grid-template-columns:minmax(0,640px);justify-content:center}",
     ".crx-bx-hero .crx-bx-foot{justify-content:center;gap:8px 48px}",
     "body.crx-bx-sale .crx-bf-homedc .crx-bf-badge{background:#000!important;color:" + NEON + "!important}",
@@ -3343,7 +3352,7 @@ function crxInitBoxingDay() {
     ".crx-bx-note b{" + FI + "font-weight:800;letter-spacing:-.03em;font-size:clamp(24px,2.6vw,36px);text-transform:uppercase}",
     ".crx-bx-note span{font-size:15px;color:#CFCFCF;max-width:520px}",
     ".crx-bx-fine{margin:32px 0 0;font-size:13px;color:#6B6B6B;line-height:1.6}",
-    "@media(max-width:820px){.crx-bx-hero{padding:20px 12px}.crx-bx-box{padding:30px 16px 22px}.crx-bx-row{grid-template-columns:1fr;gap:12px;margin-top:28px}.crx-bx-copy{width:34%}",
+    "@media(max-width:820px){.crx-bx-hero{padding:20px 12px}.crx-bx-box{padding:30px 16px 22px}.crx-bx-row{grid-template-columns:1fr;gap:10px;margin-top:24px}.crx-bx-copy{width:34%;font-size:16px}.crx-bx-code{min-height:50px}.crx-bx-code b{font-size:21px}.crx-bx-shop{min-height:50px;font-size:19px}.crx-bx-hero .crx-bx-row{margin-top:24px!important}",
     ".crx-bx-foot{justify-content:center;text-align:center}.crx-bx-cd{gap:6px 10px;padding:12px 8px}.crx-bx-cd__l{flex-basis:100%;margin:0;font-size:20px}.crx-bx-cd__u b{font-size:34px}.crx-bx-cd__s{font-size:28px}.crx-bx-badge{font-size:12px!important;padding:5px 7px!important}.crx-bx-tiles{grid-template-columns:1fr;padding-top:28px}.crx-bx-wrap{padding:0 16px}.crx-bx-tiles{gap:12px}.crx-bx-tile{min-height:170px;padding:20px}.crx-bx-tile b{font-size:38px}.crx-bx-tile em{font-size:12px}.crx-bx-note{margin-top:24px;padding:22px 18px}",
     ".crx-bx-grid{grid-template-columns:1fr 1fr;gap:12px}.crx-bx-grid--row{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:68%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}.crx-bx-grid--row::-webkit-scrollbar{display:none}.crx-bx-grid--row .prod-card{scroll-snap-align:start}.crx-bx-sec{padding-top:48px}.crx-bx-head{flex-direction:column;align-items:flex-start}}"
   ].join("");
@@ -3353,7 +3362,8 @@ function crxInitBoxingDay() {
   function banner(m, onHome) {
     var o = O_PICS.map(function (p) { return '<img src="' + IMG + p[0] + '" alt="' + esc(p[1]) + '">'; }).join("");
     var row = m === "sale"
-      ? '<div class="crx-bx-row crx-bx-row--one"><div class="crx-bx-code"><b>' + CODE + '</b><button type="button" class="crx-bx-copy" data-crx-bx-copy>COPY</button></div></div>'
+      ? '<div class="crx-bx-row' + (onHome ? "" : " crx-bx-row--one") + '"><div class="crx-bx-code"><b>' + CODE + '</b><button type="button" class="crx-bx-copy" data-crx-bx-copy>COPY</button></div>' +
+        (onHome ? '<a class="crx-bx-shop" href="' + PAGE + '">SHOP THE SALE</a>' : "") + "</div>"
       : '<div class="crx-bx-row"><div class="crx-bx-cd" role="timer" aria-live="off"><span class="crx-bx-cd__l">STARTS IN</span>' +
         '<span class="crx-bx-cd__u"><b data-crx-bx-h>00</b><i>HRS</i></span><span class="crx-bx-cd__s">:</span>' +
         '<span class="crx-bx-cd__u"><b data-crx-bx-m>00</b><i>MIN</i></span><span class="crx-bx-cd__s">:</span>' +
@@ -3364,13 +3374,14 @@ function crxInitBoxingDay() {
       '<h1 class="crx-bx-h"><span>B<span class="crx-bx-o">' + o + "</span>XING SALE</span><br>20% OFF</h1>" +
       row + '<div class="crx-bx-foot"' + (left ? "" : ' style="justify-content:center"') + ">" + left + "<span>Dec 25 to 26 &nbsp;|&nbsp; Online only</span></div></div></section>";
   }
+  function copyCode(btn) {
+    var label = btn.textContent, done = function () { btn.textContent = "COPIED"; setTimeout(function () { btn.textContent = label; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CODE).then(done, done);
+    else { var t = document.createElement("textarea"); t.value = CODE; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); done(); }
+  }
   function wire(root, onHome) {
     var btn = root.querySelector("[data-crx-bx-copy]");
-    if (btn) btn.addEventListener("click", function () {
-      var done = function () { btn.textContent = "COPIED"; setTimeout(function () { btn.textContent = "COPY"; }, 2000); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CODE).then(done, done);
-      else { var t = document.createElement("textarea"); t.value = CODE; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); done(); }
-    });
+    if (btn) btn.addEventListener("click", function () { copyCode(btn); });
     var h = root.querySelector("[data-crx-bx-h]");
     if (!h) return;
     var m = root.querySelector("[data-crx-bx-m]"), s = root.querySelector("[data-crx-bx-s]");
@@ -3471,6 +3482,60 @@ function crxInitBoxingDay() {
       if (!del) { del = document.createElement("del"); del.className = "prod-card__old-price"; ins.parentNode.insertBefore(del, ins.nextSibling); ins.parentNode.insertBefore(document.createTextNode(" "), del); }
       del.textContent = cad(was);
       var w = document.createElement("span"); w.className = "crx-bx-w"; w.textContent = "with code " + CODE; del.parentNode.appendChild(w);
+    });
+  }
+
+  /* ── product page, cart and cart drawer: remind people the code exists (display only, never touches checkout) ── */
+  var ELIG = /^(ski\/(skis|boots|bindings|poles)|clothing\/(mens|womens)-clothing\/skiing)(\/|$)/;
+  function eligible(p) {
+    var c = p && p.categories, list = [];
+    if (c) for (var k in c) list.push(String((c[k] && c[k].url) || c[k]).replace(/^https?:\/\/[^/]+\//, "").replace(/^\/+/, ""));
+    return list.some(function (u) { return ELIG.test(u); });
+  }
+  if (mode === "sale") {
+    var priceBox = document.querySelector(".product__price-wrapper");
+    if (priceBox && /\.html$/.test(path)) {
+      getJSON(location.pathname).then(function (d) {
+        var p = d && d.product;
+        if (!p || !eligible(p) || document.querySelector(".crx-bx-pp")) return;
+        var price = +(p.price && p.price.price) || 0, old = +(p.price && p.price.price_old) || 0, was = old > price ? old : price;
+        if (!price) return;
+        var box = document.createElement("div"); box.className = "crx-bx-pp";
+        box.innerHTML = '<span class="crx-bx-pp__t">−' + Math.round((1 - price * 0.8 / was) * 100) + "%</span>" +
+          '<span class="crx-bx-pp__p">' + cad(price * 0.8) + " <del>" + cad(was) + "</del></span>" +
+          '<button type="button" class="crx-bx-pp__c">COPY ' + CODE + "</button>" +
+          '<span class="crx-bx-pp__n">Boxing Day price with code <b>' + CODE + "</b>. Enter it in your cart or at checkout. Online only, Dec 25 to 26.</span>";
+        priceBox.parentNode.insertBefore(box, priceBox.nextSibling);
+        box.querySelector("button").addEventListener("click", function () { copyCode(this); });
+      }).catch(function () {});
+    }
+    /* cart: only when something in it is ski hardgoods or ski clothing */
+    var links = {};
+    Array.prototype.forEach.call(document.querySelectorAll(".dr-cart__product a[href$='.html'], .gui-cart a[href$='.html']"), function (a) {
+      links[a.getAttribute("href").replace(/^https?:\/\/[^/]+/, "").replace(/^\/?/, "/")] = 1;
+    });
+    var urls = Object.keys(links).slice(0, 12);
+    if (urls.length) Promise.all(urls.map(function (u) { return getJSON(u).catch(function () { return null; }); })).then(function (all) {
+      if (!all.some(function (d) { return d && eligible(d.product); })) return;
+      var note = 'Ski gear in your cart is <b>20% off</b> with code <b>' + CODE + '</b>. Enter it in the discount code box or at checkout.';
+      var form = document.getElementById("gui-form-discount");
+      if (form && !document.querySelector(".crx-bx-ct--page")) {
+        var c = document.createElement("div"); c.className = "crx-bx-ct crx-bx-ct--page";
+        c.innerHTML = note + '<br><button type="button">FILL IN ' + CODE + "</button>";
+        form.parentNode.insertBefore(c, form);
+        c.querySelector("button").addEventListener("click", function () {
+          var inp = document.getElementById("gui-form-code");
+          if (inp) { inp.value = CODE; inp.focus(); }
+          this.textContent = "NOW TAP APPLY";
+        });
+      }
+      var dr = document.querySelector(".dr-cart .drawer__body a[href$='/checkout/']");
+      if (dr && !document.querySelector(".crx-bx-ct--drawer")) {
+        var n = document.createElement("div"); n.className = "crx-bx-ct crx-bx-ct--drawer";
+        n.innerHTML = note + '<br><button type="button">COPY ' + CODE + "</button>";
+        dr.parentNode.insertBefore(n, dr);
+        n.querySelector("button").addEventListener("click", function () { copyCode(this); });
+      }
     });
   }
 
