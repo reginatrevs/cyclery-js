@@ -3258,7 +3258,7 @@ function crxInitBoxingDay() {
   if (mode === "count" && mount && !prev) { location.replace("/"); return; }
   document.body.className += " crx-bx-on" + (mode === "sale" ? " crx-bx-sale" : "");
   var day = +((qs.match(/[?&]crxbxday=(\d+)/) || [])[1]) || (now >= EXT_FROM ? 27 : now >= Date.parse("2026-12-26T00:00:00-05:00") ? 26 : 25);
-  var extra = mode === "sale" && (day === 27 || (!/crxbxday=/.test(qs) && now >= EXT_FROM));   /* "one more day" look */
+  var extra = mode === "sale" && (day >= 26 || (!/crxbxday=/.test(qs) && now >= Date.parse("2026-12-26T00:00:00-05:00")));   /* "one more day" look */
   if (day === 27) day = 26;
   if (!PICKS[day]) day = 25;
 
@@ -3289,6 +3289,7 @@ function crxInitBoxingDay() {
     ".crx-bx-k{" + FI + "font-weight:800;letter-spacing:-.03em;font-size:clamp(18px,2.6vw,40px);color:" + NEON + "}",
     ".crx-bx-h{margin:14px 0 0;" + FI + "font-weight:800;letter-spacing:-.04em;line-height:.86;font-size:clamp(56px,10.2vw,160px);color:#fff}",
     ".crx-bx-h>span{white-space:nowrap}",
+    ".crx-bx-foot b[data-crx-bx-end]{color:" + NEON + ";font-variant-numeric:tabular-nums;font-weight:800}",
     ".crx-bx-x{display:inline-block;background:" + NEON + ";color:#000;" + FI + "font-weight:800;letter-spacing:-.02em;font-size:clamp(16px,1.9vw,28px);padding:8px 16px;margin:0 0 18px!important;transform:rotate(-2deg);line-height:1.1}",
     ".crx-bx-hero .crx-bx-k,.crx-bx-hero .crx-bx-foot span{margin:0!important;line-height:1.2!important}",
     ".crx-bx-hero h1.crx-bx-h{margin:14px 0 0!important;padding:0!important;line-height:.86!important;font-size:clamp(56px,10.2vw,160px)!important;max-width:none!important}",
@@ -3377,7 +3378,7 @@ function crxInitBoxingDay() {
       (m === "sale" && extra ? '<span class="crx-bx-x">EXTENDED · ONE MORE DAY</span>' : "") +
       '<span class="crx-bx-k">SKI HARDGOODS AND SKI CLOTHING</span>' +
       '<h1 class="crx-bx-h"><span>B<span class="crx-bx-o">' + o + "</span>XING SALE</span><br>20% OFF</h1>" +
-      row + '<div class="crx-bx-foot"' + (left ? "" : ' style="justify-content:center"') + ">" + left + "<span>" + (m === "sale" && extra ? "Ends tonight at 11:59 pm" : "Dec 25 to 27") + " &nbsp;|&nbsp; Online only</span></div></div></section>";
+      row + '<div class="crx-bx-foot"' + (left ? "" : ' style="justify-content:center"') + ">" + left + "<span>" + (m === "sale" && extra ? 'Ends in <b data-crx-bx-end>00:00:00</b>' : "Dec 25 to 27") + " &nbsp;|&nbsp; Online only</span></div></div></section>";
   }
   function copyCode(btn) {
     var label = btn.textContent, done = function () { btn.textContent = "COPIED"; setTimeout(function () { btn.textContent = label; }, 2000); };
@@ -3387,6 +3388,16 @@ function crxInitBoxingDay() {
   function wire(root, onHome) {
     var btn = root.querySelector("[data-crx-bx-copy]");
     if (btn) btn.addEventListener("click", function () { copyCode(btn); });
+    var end = root.querySelector("[data-crx-bx-end]");
+    if (end) {
+      var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+      var endTick = function () {
+        var l = Math.max(0, Math.floor((SALE_TO - Date.now()) / 1000));
+        end.textContent = p2(Math.floor(l / 3600)) + ":" + p2(Math.floor(l / 60) % 60) + ":" + p2(l % 60);
+        if (!l) { clearInterval(endTimer); end.parentNode.textContent = "Sale has ended"; }
+      };
+      var endTimer = setInterval(endTick, 1000); endTick();
+    }
     var h = root.querySelector("[data-crx-bx-h]");
     if (!h) return;
     var m = root.querySelector("[data-crx-bx-m]"), s = root.querySelector("[data-crx-bx-s]");
@@ -3509,7 +3520,7 @@ function crxInitBoxingDay() {
         box.innerHTML = '<span class="crx-bx-pp__t">−' + Math.round((1 - price * 0.8 / was) * 100) + "%</span>" +
           '<span class="crx-bx-pp__p">' + cad(price * 0.8) + " <del>" + cad(was) + "</del></span>" +
           '<button type="button" class="crx-bx-pp__c">COPY ' + CODE + "</button>" +
-          '<span class="crx-bx-pp__n">Boxing Day price with code <b>' + CODE + "</b>. Enter it in your cart or at checkout. Online only, " + (extra ? "ends tonight at 11:59 pm ET" : "until Sun Dec 27") + ".</span>";
+          '<span class="crx-bx-pp__n">Boxing Day price with code <b>' + CODE + "</b>. Enter it in your cart or at checkout. Online only, " + "until Sun Dec 27 at 11:59 pm ET" + ".</span>";
         priceBox.parentNode.insertBefore(box, priceBox.nextSibling);
         box.querySelector("button").addEventListener("click", function () { copyCode(this); });
       }).catch(function () {});
