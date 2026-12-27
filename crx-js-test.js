@@ -3289,7 +3289,10 @@ function crxInitBoxingDay() {
     ".crx-bx-k{" + FI + "font-weight:800;letter-spacing:-.03em;font-size:clamp(18px,2.6vw,40px);color:" + NEON + "}",
     ".crx-bx-h{margin:14px 0 0;" + FI + "font-weight:800;letter-spacing:-.04em;line-height:.86;font-size:clamp(56px,10.2vw,160px);color:#fff}",
     ".crx-bx-h>span{white-space:nowrap}",
-    ".crx-bx-foot b[data-crx-bx-end]{color:" + NEON + ";font-variant-numeric:tabular-nums;font-weight:800}",
+    ".crx-bx-endrow{display:flex;align-items:baseline;justify-content:center;gap:18px;margin:26px 0 0!important;" + FI + "font-weight:800;color:#fff}",
+    ".crx-bx-endrow span{font-size:clamp(20px,2.2vw,34px);letter-spacing:-.02em}",
+    ".crx-bx-endrow b{font-size:clamp(44px,5.6vw,88px);letter-spacing:-.03em;line-height:1;color:" + NEON + ";font-variant-numeric:tabular-nums}",
+    "@media(max-width:820px){.crx-bx-endrow{gap:10px;margin-top:18px!important}}",
     ".crx-bx-x{display:inline-block;background:" + NEON + ";color:#000;" + FI + "font-weight:800;letter-spacing:-.02em;font-size:clamp(16px,1.9vw,28px);padding:8px 16px;margin:0 0 18px!important;transform:rotate(-2deg);line-height:1.1}",
     ".crx-bx-hero .crx-bx-k,.crx-bx-hero .crx-bx-foot span{margin:0!important;line-height:1.2!important}",
     ".crx-bx-hero h1.crx-bx-h{margin:14px 0 0!important;padding:0!important;line-height:.86!important;font-size:clamp(56px,10.2vw,160px)!important;max-width:none!important}",
@@ -3378,7 +3381,7 @@ function crxInitBoxingDay() {
       (m === "sale" && extra ? '<span class="crx-bx-x">EXTENDED · ONE MORE DAY</span>' : "") +
       '<span class="crx-bx-k">SKI HARDGOODS AND SKI CLOTHING</span>' +
       '<h1 class="crx-bx-h"><span>B<span class="crx-bx-o">' + o + "</span>XING SALE</span><br>20% OFF</h1>" +
-      row + '<div class="crx-bx-foot"' + (left ? "" : ' style="justify-content:center"') + ">" + left + "<span>" + (m === "sale" && extra ? 'Ends in <b data-crx-bx-end>00:00:00</b>' : "Dec 25 to 27") + " &nbsp;|&nbsp; Online only</span></div></div></section>";
+      row + (m === "sale" && extra ? '<div class="crx-bx-endrow"><span>ENDS IN</span><b data-crx-bx-end>00:00:00</b></div>' : "") + '<div class="crx-bx-foot"' + (left ? "" : ' style="justify-content:center"') + ">" + left + "<span>" + (m === "sale" && extra ? "Ends Sun Dec 27, 11:59 pm ET" : "Dec 25 to 27") + " &nbsp;|&nbsp; Online only</span></div></div></section>";
   }
   function copyCode(btn) {
     var label = btn.textContent, done = function () { btn.textContent = "COPIED"; setTimeout(function () { btn.textContent = label; }, 2000); };
@@ -3394,7 +3397,7 @@ function crxInitBoxingDay() {
       var endTick = function () {
         var l = Math.max(0, Math.floor((SALE_TO - Date.now()) / 1000));
         end.textContent = p2(Math.floor(l / 3600)) + ":" + p2(Math.floor(l / 60) % 60) + ":" + p2(l % 60);
-        if (!l) { clearInterval(endTimer); end.parentNode.textContent = "Sale has ended"; }
+        if (!l) { clearInterval(endTimer); end.parentNode.innerHTML = "<span>SALE HAS ENDED</span>"; }
       };
       var endTimer = setInterval(endTick, 1000); endTick();
     }
