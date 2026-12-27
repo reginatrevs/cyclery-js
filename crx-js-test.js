@@ -3202,15 +3202,16 @@ function crxInitHolidayHours() {
 /* ───────────────────────────────────────────────────
    12. BOXING DAY SALE (online only)
    Dec 24:      countdown banner at the top of the homepage (above the gift guide)
-   Dec 25–26:   sale banner replaces the homepage hero + shop tiles + 4 picks a day
+   Dec 25–27:   sale banner (Dec 27 = extended, "one more day") replaces the homepage hero + shop tiles + 4 picks a day
    Page:        eCom page /service/boxing-day/ with <div class="crx-bx-mount"></div>
-   After Dec 26 everything switches off and the page sends people to the homepage.
-   Preview any time: ?crxbx=count  or  ?crxbx=sale  (add &crxbxday=26 for day 2 picks)
+   After Dec 27 everything switches off and the page sends people to the homepage.
+   Preview any time: ?crxbx=count  or  ?crxbx=sale  (add &crxbxday=26 for day 2 picks, &crxbxday=27 for the extended day)
    ─────────────────────────────────────────────────── */
 function crxInitBoxingDay() {
   var COUNT_FROM = Date.parse("2026-12-24T00:00:00-05:00");
   var SALE_FROM = Date.parse("2026-12-25T00:00:00-05:00");
-  var SALE_TO = Date.parse("2026-12-27T00:00:00-05:00");
+  var SALE_TO = Date.parse("2026-12-28T00:00:00-05:00");   /* extended one more day: ends Sun Dec 27 11:59 pm */
+  var EXT_FROM = Date.parse("2026-12-27T00:00:00-05:00");
   var CODE = "BOXING20";
   var PAGE = "/service/boxing-day/";
   var CDN = "https://cdn.shoplightspeed.com/shops/635245/files/";
@@ -3256,7 +3257,9 @@ function crxInitBoxingDay() {
   }
   if (mode === "count" && mount && !prev) { location.replace("/"); return; }
   document.body.className += " crx-bx-on" + (mode === "sale" ? " crx-bx-sale" : "");
-  var day = +((qs.match(/[?&]crxbxday=(\d+)/) || [])[1]) || (now >= Date.parse("2026-12-26T00:00:00-05:00") ? 26 : 25);
+  var day = +((qs.match(/[?&]crxbxday=(\d+)/) || [])[1]) || (now >= EXT_FROM ? 27 : now >= Date.parse("2026-12-26T00:00:00-05:00") ? 26 : 25);
+  var extra = mode === "sale" && (day === 27 || (!/crxbxday=/.test(qs) && now >= EXT_FROM));   /* "one more day" look */
+  if (day === 27) day = 26;
   if (!PICKS[day]) day = 25;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -3286,6 +3289,7 @@ function crxInitBoxingDay() {
     ".crx-bx-k{" + FI + "font-weight:800;letter-spacing:-.03em;font-size:clamp(18px,2.6vw,40px);color:" + NEON + "}",
     ".crx-bx-h{margin:14px 0 0;" + FI + "font-weight:800;letter-spacing:-.04em;line-height:.86;font-size:clamp(56px,10.2vw,160px);color:#fff}",
     ".crx-bx-h>span{white-space:nowrap}",
+    ".crx-bx-x{display:inline-block;background:" + NEON + ";color:#000;" + FI + "font-weight:800;letter-spacing:-.02em;font-size:clamp(16px,1.9vw,28px);padding:8px 16px;margin:0 0 18px!important;transform:rotate(-2deg);line-height:1.1}",
     ".crx-bx-hero .crx-bx-k,.crx-bx-hero .crx-bx-foot span{margin:0!important;line-height:1.2!important}",
     ".crx-bx-hero h1.crx-bx-h{margin:14px 0 0!important;padding:0!important;line-height:.86!important;font-size:clamp(56px,10.2vw,160px)!important;max-width:none!important}",
     ".crx-bx-hero br{display:block;content:'';margin:0}",
@@ -3370,9 +3374,10 @@ function crxInitBoxingDay() {
         '<span class="crx-bx-cd__u"><b data-crx-bx-s>00</b><i>SEC</i></span></div></div>';
     var left = m === "sale" ? "<span>Copy code &amp; apply at checkout</span>" : "";
     return '<section class="crx-bx crx-bx-hero" data-crx-bx-hero="' + m + '"><div class="crx-bx-box">' +
+      (m === "sale" && extra ? '<span class="crx-bx-x">EXTENDED · ONE MORE DAY</span>' : "") +
       '<span class="crx-bx-k">SKI HARDGOODS AND SKI CLOTHING</span>' +
       '<h1 class="crx-bx-h"><span>B<span class="crx-bx-o">' + o + "</span>XING SALE</span><br>20% OFF</h1>" +
-      row + '<div class="crx-bx-foot"' + (left ? "" : ' style="justify-content:center"') + ">" + left + "<span>Dec 25 to 26 &nbsp;|&nbsp; Online only</span></div></div></section>";
+      row + '<div class="crx-bx-foot"' + (left ? "" : ' style="justify-content:center"') + ">" + left + "<span>" + (m === "sale" && extra ? "Ends tonight at 11:59 pm" : "Dec 25 to 27") + " &nbsp;|&nbsp; Online only</span></div></div></section>";
   }
   function copyCode(btn) {
     var label = btn.textContent, done = function () { btn.textContent = "COPIED"; setTimeout(function () { btn.textContent = label; }, 2000); };
@@ -3456,7 +3461,7 @@ function crxInitBoxingDay() {
     if (!g) return;
     g.style.cursor = "default"; g.removeAttribute("role"); g.removeAttribute("tabindex");
     g.innerHTML = m === "sale"
-      ? '<a href="' + PAGE + '" style="color:inherit;text-decoration:none">BOXING DAY · 20% OFF SKI GEAR &amp; SKI CLOTHING · CODE ' + CODE + " AT CHECKOUT →</a>"
+      ? '<a href="' + PAGE + '" style="color:inherit;text-decoration:none">' + (extra ? "BOXING DAY EXTENDED · ONE MORE DAY" : "BOXING DAY · NOW ON TO DEC 27") + ' · 20% OFF SKI GEAR &amp; SKI CLOTHING · CODE ' + CODE + " →</a>"
       : "BOXING DAY SALE STARTS AT MIDNIGHT · 20% OFF SKI GEAR &amp; SKI CLOTHING · ONLINE ONLY";   /* no link until Dec 25 */
   }
   var bar = document.querySelector(".main-header__top-section");
@@ -3504,7 +3509,7 @@ function crxInitBoxingDay() {
         box.innerHTML = '<span class="crx-bx-pp__t">−' + Math.round((1 - price * 0.8 / was) * 100) + "%</span>" +
           '<span class="crx-bx-pp__p">' + cad(price * 0.8) + " <del>" + cad(was) + "</del></span>" +
           '<button type="button" class="crx-bx-pp__c">COPY ' + CODE + "</button>" +
-          '<span class="crx-bx-pp__n">Boxing Day price with code <b>' + CODE + "</b>. Enter it in your cart or at checkout. Online only, Dec 25 to 26.</span>";
+          '<span class="crx-bx-pp__n">Boxing Day price with code <b>' + CODE + "</b>. Enter it in your cart or at checkout. Online only, " + (extra ? "ends tonight at 11:59 pm ET" : "until Sun Dec 27") + ".</span>";
         priceBox.parentNode.insertBefore(box, priceBox.nextSibling);
         box.querySelector("button").addEventListener("click", function () { copyCode(this); });
       }).catch(function () {});
@@ -3543,7 +3548,7 @@ function crxInitBoxingDay() {
   Array.prototype.forEach.call(document.querySelectorAll(".crx-lrfs__tile"), function (t) {
     if (!/\/ski\//.test(t.getAttribute("href") || "")) return;
     var tg = t.querySelector(".crx-lrfs__tag"), ct = t.querySelector(".crx-lrfs__cta");
-    if (tg) tg.textContent = mode === "sale" ? "Boxing Day · 20% off" : "20% off from Dec 25";
+    if (tg) tg.textContent = mode === "sale" ? (extra ? "Extended · 20% off" : "Boxing Day · 20% off") : "20% off from Dec 25";
     if (ct && mode === "sale") { ct.textContent = "Shop the sale →"; t.setAttribute("href", PAGE + "#ski-hardgoods"); }
   });
 
@@ -3580,7 +3585,7 @@ function crxInitBoxingDay() {
   var intro = document.querySelector(".text-page__intro"); if (intro) intro.style.display = "none";
   var col = mount.closest(".text-page__content"); if (col) { col.style.maxWidth = "1376px"; col.style.paddingTop = "0"; }
   mount.innerHTML = banner(mode, false) +
-    '<div class="crx-bx">' + '<div class="crx-bx-note"><div style="display:flex;flex-direction:column;gap:8px"><b>We\'re closed Dec 25 to 27</b><span>This sale is online only. We\'ll ship your order, or you can pick it up when we reopen on Mon Dec 28.</span></div></div>' + '<p class="crx-bx-fine">Code ' + CODE + " is valid online from Fri Dec 25 at 12:00 am to Sat Dec 26 at 11:59 pm, on ski hardgoods (skis, boots, bindings, poles) and ski clothing, including items already on sale. It isn't applied automatically: enter it at checkout. One code per order. Not valid on gift cards, service or in store.</p>" + '<section class="crx-bx-sec">' + head("Ski hardgoods", "ski-hardgoods", "/ski/", "Shop all ski →") + chips(HARD.chips) + '<div class="crx-bx-grid" data-crx-bx-hard></div></section>' +
+    '<div class="crx-bx">' + '<div class="crx-bx-note"><div style="display:flex;flex-direction:column;gap:8px"><b>We\'re closed Dec 25 to 27</b><span>This sale is online only. We\'ll ship your order, or you can pick it up when we reopen on Mon Dec 28.</span></div></div>' + '<p class="crx-bx-fine">Code ' + CODE + " is valid online from Fri Dec 25 at 12:00 am to Sun Dec 27 at 11:59 pm, on ski hardgoods (skis, boots, bindings, poles) and ski clothing, including items already on sale. It isn't applied automatically: enter it at checkout. One code per order. Not valid on gift cards, service or in store.</p>" + '<section class="crx-bx-sec">' + head("Ski hardgoods", "ski-hardgoods", "/ski/", "Shop all ski →") + chips(HARD.chips) + '<div class="crx-bx-grid" data-crx-bx-hard></div></section>' +
     '<section class="crx-bx-sec">' + head("Ski clothing", "ski-clothing", "/clothing/mens-clothing/skiing/", "Shop all ski clothing →") + chips(CLOTH.chips) + '<div class="crx-bx-grid" data-crx-bx-cloth></div></section></div>';
   wire(mount.querySelector("[data-crx-bx-hero]"), false);
   fillFrom(mount.querySelector("[data-crx-bx-hard]"), HARD);
