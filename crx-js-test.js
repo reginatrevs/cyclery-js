@@ -2805,8 +2805,10 @@ function crxInitGiftGuide() {
    No HTML to paste. The Lightspeed item needs: no variants,
    stock 0, backorders OFF (so there is no Add to cart).
 
-   TO ADD A BIKE: copy the elara block in CRX_QUOTE_BIKES and
-   change slug, name, builds, prices and options.
+   TO ADD A BIKE: copy a block in CRX_QUOTE_BIKES and change
+   slug, name, builds, prices and options.
+   price: one number, or one per wheel id if the wheels change the price.
+   onlyFor: build ids that get this option (hidden for the others).
    live: false = hidden from customers. Preview it on any
    product page by adding ?crxquote=elara to the link.
    ─────────────────────────────────────────────────── */
@@ -2820,6 +2822,7 @@ var CRX_QUOTE_BIKES = {
     /* Folder with one photo per combination, named build-wheels-colour.jpg,
        e.g. force-46-virescent-blue.jpg. Use "" to keep the normal product photos. */
     photos: "https://reginatrevs.github.io/cyclery-js/elara/",
+    photoName: ["build", "wheels", "Colour"],
     /* price[wheels] in CAD, matched to Factor Canada on Dec 17, 2026 */
     builds: [
       { id: "force",  label: "SRAM Force XPLR",       price: { "46": 12199, "64": 12900 } },
@@ -2840,7 +2843,130 @@ var CRX_QUOTE_BIKES = {
       { label: "Stem length", choices: ["80 mm", "90 mm", "100 mm", "110 mm", "120 mm", "130 mm", "140 mm"], notSure: true },
       { label: "Seatpost setback", choices: ["0 mm", "20 mm"], notSure: true }
     ],
-    upgrades: [] /* e.g. { label: "AB03 bar and stem with extensions", price: 230 } */
+    upgrades: [], /* e.g. { label: "AB03 bar and stem with extensions", price: 230 } */
+    /* The page below the form. storyLive: false = only shows with ?crxstory=1 in the link.
+       Images are in the photos folder + "story/". Geometry from Factor, Dec 29, 2026. */
+    storyLive: false,
+    story: {
+      hero: {
+        img: "hero.jpg", title: "Road speed, gravel ready.",
+        text: ["The ELARA brings road race speed to gravel, with an aero frame and fork, stable handling at speed and room for tires up to 57 mm.",
+               "At The Cyclery, we bring it all together with a build tailored to you, your riding and your goals."],
+        stats: [["57 mm", "tire clearance with 1x"], ["5 to 8%", "less drag than the OSTRO Gravel"],
+                ["<1,100 g", "frame weight (size M, painted)"], ["1x13", "SRAM XPLR or Campagnolo Record 13x"]]
+      },
+      colours: { title: "2 colours", text: "Pick your colour and wheels in the form.",
+        items: [["Virescent Blue", "colour-virescent-blue.png"], ["Matte Carbon", "colour-matte-carbon.png"]] },
+      wheels: { title: "Choose your wheels", text: "Prices in the form are for the full bike with the wheels you pick.",
+        items: [["Black Inc 46", "wheel-46.webp", "46 mm deep rims. A light, easy-handling all-rounder for mixed terrain and climbing."],
+                ["Black Inc 64", "wheel-64.webp", "64 mm deep aero rims for more speed on fast, open gravel. Made for 47 mm tires and up."]] },
+      note: { title: "Room for big tires",
+        text: ["Fit tires up to 57 mm wide with a 1x groupset, or up to 47 mm with 2x.",
+               "The Black Inc 64 wheels are made for 47 mm tires and up, so there's plenty of room for rough roads."] },
+      gallery: { title: "Up close",
+        items: [["close-cockpit.jpg", "One-piece AB07 cockpit", "Integrated computer mount and hidden hoses."],
+                ["close-drivetrain.jpg", "1x13 drivetrain", "SRAM XPLR or Campagnolo Record 13x."],
+                ["close-wheels.jpg", "Black Inc 64 wheels", "Deep aero rims for fast, open gravel."]] },
+      shop: { title: "Building your Factor at The Cyclery",
+        text: "Every Factor we sell is built and set up here at our Ottawa shop. Whether you know exactly what you're after or need a hand deciding, we'll work through the options with you.",
+        items: [["Fit and component choices", "Not sure about your frame size, stem length or bar width? We can help narrow down the options."],
+                ["Built in our workshop", "Our mechanics assemble, adjust and check your bike before it's ready for pickup."],
+                ["After you take it home", "We're here if you need adjustments, servicing or help with a warranty claim."]] },
+      /* The first 4 rows are the big numbers above the chart */
+      geometry: {
+        sizes: ["49", "52", "54", "56", "58", "61"], start: "54",
+        rows: [
+          ["Stack", 515, 535, 555, 580, 605, 625],
+          ["Reach", 382, 390, 399, 407, 417, 427],
+          ["Wheelbase", 1001, 1015, 1017, 1035, 1055, 1072],
+          ["Chainstay", 420, 420, 420, 423, 425, 425],
+          ["Head tube angle", "71.3\u00b0", "71.3\u00b0", "72.2\u00b0", "72.3\u00b0", "72.3\u00b0", "72.5\u00b0"],
+          ["Seat tube angle", "75\u00b0", "74.5\u00b0", "74.5\u00b0", "74.5\u00b0", "74\u00b0", "74\u00b0"],
+          ["BB drop", 82, 82, 80, 80, 80, 80],
+          ["Trail", 61.7, 61, 60.4, 59.8, 59.8, 59.8],
+          ["Fork offset", 56, 56, 51, 51, 51, 51]
+        ]
+      },
+      features: { img: "ride.jpg", title: "Made for fast gravel",
+        items: [["Aero frame and fork", "Drawn from the ONE and OSTRO VAM, with 5 to 8% less drag than the OSTRO Gravel."],
+                ["One-piece AB07 cockpit", "The Black Inc gravel bar with a built-in computer mount, sized to you from 36 to 40 cm."],
+                ["Storage in the frame", "A downtube storage bag keeps your tube and tools off your back and out of the wind."]] },
+      specs: [
+        ["Frame", "Carbon: Toray and Nippon Graphite"], ["Frame weight", "Under 1,100 g (size M, painted)"],
+        ["Bar and stem", "Black Inc AB07, 36 to 40 cm, 80 to 140 mm stem"], ["Seatpost", "0 or 20 mm setback"],
+        ["Bottom bracket", "CeramicSpeed T47A"], ["Tire clearance", "57 mm"],
+        ["Wheels", "Black Inc 46 or 64, 700c"], ["Included", "Computer mount, downtube storage bag"],
+        ["Warranty", "Factor limited lifetime"]
+      ],
+      cta: { title: "Have a build in mind?",
+        text: "Give us a call, send us an email or stop by the shop. We're always happy to talk bikes.",
+        email: "admin@thecyclery.ca", note: "Pick up in store. Shipping or other questions? Add them to the notes in your request." }
+    }
+  },
+  "ostro-vam": {
+    live: false,
+    slug: "factor-ostro-vam",
+    name: "Factor Ostro VAM",
+    /* One photo per colour, e.g. ostro-vam/icon-blue.jpg */
+    photos: "https://reginatrevs.github.io/cyclery-js/ostro-vam/",
+    photoName: ["Colour"],
+    photoNote: "Photo shows the colour. Parts vary by build.",
+    /* CAD, matched to Factor Canada on Dec 23, 2026. Same price for every colour. */
+    builds: [
+      { id: "frame",  label: "Frameset",                   price: 7299 },
+      { id: "wheels", label: "Frameset + Black Inc wheels", price: 10799 },
+      { id: "ultegra", label: "Shimano Ultegra",            price: 12599 },
+      { id: "force",  label: "SRAM Force, power meter",     price: 12899 },
+      { id: "dura",   label: "Shimano Dura-Ace",            price: 14899 },
+      { id: "red",    label: "SRAM Red, power meter",       price: 15299 }
+    ],
+    buildNote: "Framesets include the AB02 bar and stem, seatpost and CeramicSpeed bottom bracket. Complete bikes come with Black Inc 48/58 wheels.",
+    options: [
+      { label: "Colour", choices: ["Icon Blue", "Geometric", "White Chrome", "Gloss Chrome", "Black", "Arctic Chrome", "Terracotta Orange"], preselect: true },
+      { label: "Wheel decals", choices: ["Black", "Silver"], preselect: true, onlyFor: ["wheels", "ultegra", "force", "dura", "red"], note: "Black Inc 48/58 wheels." },
+      { label: "Frame size", choices: ["45", "49", "52", "54", "56", "58", "61"], notSure: true },
+      { label: "Crank length", choices: ["165 mm", "170 mm", "172.5 mm"], notSure: true, onlyFor: ["ultegra", "force", "dura", "red"] },
+      { label: "Bottom bracket", choices: ["Shimano", "SRAM"], notSure: true, onlyFor: ["frame", "wheels"], note: "Match it to the groupset you'll use." },
+      { label: "Bar width", choices: ["36 cm", "38 cm", "40 cm", "42 cm"], notSure: true, note: "One-piece AB02 bar and stem." },
+      { label: "Stem length", choices: ["80 mm", "90 mm", "100 mm", "110 mm", "120 mm", "130 mm", "140 mm"], notSure: true },
+      { label: "Seatpost setback", choices: ["0 mm", "20 mm"], notSure: true }
+    ],
+    upgrades: [],
+    details: {
+      specs: [
+        ["Frame", "Carbon: TeXtreme, Toray and Nippon Graphite pitch-based fibre"],
+        ["Frame weight", "900 g"],
+        ["Bar and stem", "Black Inc AB02 one-piece aero bar and stem, 36 to 42 cm wide, 80 to 140 mm stem"],
+        ["Seatpost", "0 or 20 mm setback"],
+        ["Bottom bracket", "CeramicSpeed T47A"],
+        ["Tire clearance", "32 mm"],
+        ["Wheels", "Black Inc 48/58, 700c (complete bikes and frameset + wheels)"],
+        ["Included", "Computer mount, Black Inc aero bottle cages"],
+        ["Warranty", "Factor limited lifetime"]
+      ],
+      groupsets: {
+        ultegra: [["Groupset", "Shimano Ultegra Di2 R8100"], ["Gears", "2x12"], ["Chainrings", "52/36T"], ["Cassette", "11-34T"], ["Rotors", "160/140 mm"]],
+        force:   [["Groupset", "SRAM Force AXS E1, power meter"], ["Gears", "2x12"], ["Chainrings", "48/35T"], ["Cassette", "10-33T"], ["Rotors", "160 mm"]],
+        dura:    [["Groupset", "Shimano Dura-Ace Di2 R9200"], ["Gears", "2x12"], ["Chainrings", "52/36T"], ["Cassette", "11-34T"], ["Rotors", "160/140 mm"]],
+        red:     [["Groupset", "SRAM Red AXS, power meter"], ["Gears", "2x12"], ["Chainrings", "48/35T"], ["Cassette", "10-33T"], ["Rotors", "160 mm"]]
+      },
+      geometry: {
+        sizes: ["45", "49", "52", "54", "56", "58", "61"],
+        rows: [
+          ["Stack", 502, 503, 523, 542, 565, 587, 611],
+          ["Reach", 360, 370, 376, 384, 392, 401, 409],
+          ["Head tube angle", "71.1\u00b0", "71.1\u00b0", "72.5\u00b0", "72.5\u00b0", "73.3\u00b0", "73.3\u00b0", "73.3\u00b0"],
+          ["Seat tube angle", "75.5\u00b0", "74.5\u00b0", "74\u00b0", "74\u00b0", "73.5\u00b0", "73.5\u00b0", "73.5\u00b0"],
+          ["Seat tube length", 432, 454, 483, 502, 524, 531, 554],
+          ["Standover", 726, 737, 762, 781, 804, 817, 840],
+          ["BB drop", 72, 72, 72, 70, 70, 70, 70],
+          ["Trail", 58, 58, 58, 58, 58.6, 58.6, 58.6],
+          ["Fork offset", 57, 53, 48, 48, 43, 43, 43],
+          ["Chainstay", 405, 405, 405, 405, 405, 408, 410],
+          ["Wheelbase", 970, 969, 971, 985, 987, 1006, 1022]
+        ]
+      }
+    }
   }
 };
 
@@ -2856,6 +2982,7 @@ function crxInitQuoteForm() {
   if (!key || !priceWrap) return;
 
   var bike = CRX_QUOTE_BIKES[key];
+  var wheels = bike.wheels || [];
   var column = priceWrap.parentNode.parentNode;
   var cartForm = document.getElementById("product_configure_form");
 
@@ -2884,9 +3011,9 @@ function crxInitQuoteForm() {
     group("build", "Build", bike.buildNote, bike.builds.map(function (b, i) {
       return radio("build", b.id, b.label, '<b data-build-price="' + b.id + '"></b>', i === 0);
     }).join(""), "crx-fq__opts--rows") +
-    group("wheels", "Wheels", "Price is for the full bike with these wheels.", bike.wheels.map(function (w, i) {
+    (wheels.length ? group("wheels", "Wheels", "Price is for the full bike with these wheels.", wheels.map(function (w, i) {
       return radio("wheels", w.id, w.label, '<b data-wheel-price="' + w.id + '"></b>', i === 0);
-    }).join(""), "crx-fq__opts--rows") +
+    }).join(""), "crx-fq__opts--rows") : "") +
     bike.options.map(function (o, i) {
       return group("o" + i, o.label, o.note, o.choices.map(function (c, n) {
         var label = c.label || c;
@@ -2954,10 +3081,12 @@ function crxInitQuoteForm() {
     'html,body{overflow-x:clip!important;overflow-y:visible!important}' +
     '.crx-fq__photo{display:block;width:100%;height:auto;background:#fff}' +
     '.crx-fq__photo[hidden]{display:none}' +
-    '.crx-fq__photo--big{position:sticky;top:24px}' +
+    '.crx-fq__photowrap{position:sticky;top:24px;background:#fff}' +
+    '.crx-fq__photonote{font-size:14px;color:#555;margin:8px 0 0}' +
+    '@media(max-width:1023px){.crx-fq__photonote{display:none}}' +
     '.crx-fq__photo--small{position:sticky;top:0;z-index:5;max-height:30vh;object-fit:contain;padding:8px 0;margin:0 0 12px;border-bottom:1px solid #ccc}' +
     '@media(min-width:1024px){.crx-fq .crx-fq__photo--small{display:none}}' +
-    '@media(max-width:1023px){.crx-fq__photo--big{display:none}}' +
+    '@media(max-width:1023px){.crx-fq__photowrap{display:none}}' +
     '.crx-fq-hide{display:none!important}';
   document.head.appendChild(style);
 
@@ -2966,6 +3095,9 @@ function crxInitQuoteForm() {
   var stock = column.querySelector(".out-of-stock");
   if (stock) stock.classList.add("crx-fq-hide");
   column.insertBefore(form, cartForm && cartForm.parentNode === column ? cartForm : priceWrap.parentNode.nextSibling);
+
+  /* Photos, sizes and specs under the product (bike.story) */
+  var storyEl = crxQuoteStory(bike, form, priceWrap, esc);
 
   var totalEl = form.querySelector("[data-total]");
   var pagePrice = priceWrap.querySelector(".product__price");
@@ -2978,53 +3110,72 @@ function crxInitQuoteForm() {
   var small = form.querySelector(".crx-fq__photo--small"), big = null, wanted = "";
   function showPhoto() {
     if (!bike.photos) return;
-    var colour = bike.options.map(function (o) { return o.label; }).indexOf("Colour");
-    var pickedColour = picked("o" + colour);
-    var src = bike.photos + [picked("build"), picked("wheels"), pickedColour.toLowerCase().replace(/ /g, "-")].join("-") + ".jpg";
+    var pickedColour = optionValue("Colour");
+    var src = bike.photos + (bike.photoName || ["Colour"]).map(function (k) {
+      return (k === "build" || k === "wheels" ? picked(k) : optionValue(k)).toLowerCase().replace(/ /g, "-");
+    }).join("-") + ".jpg";
     if (src === wanted) return;
     wanted = src;
     var img = new Image();
     img.onload = function () {
       if (src !== wanted) return; /* they already picked something else */
       if (!big && gallery) { /* swap out the normal gallery only once a photo has really loaded */
+        var wrap = document.createElement("div");
+        wrap.className = "crx-fq__photowrap";
         big = document.createElement("img");
         big.className = "crx-fq__photo crx-fq__photo--big";
-        gallery.parentNode.insertBefore(big, gallery);
+        wrap.appendChild(big);
+        if (bike.photoNote) {
+          var note = document.createElement("p");
+          note.className = "crx-fq__photonote";
+          note.textContent = bike.photoNote;
+          wrap.appendChild(note);
+        }
+        gallery.parentNode.insertBefore(wrap, gallery);
         gallery.classList.add("crx-fq-hide");
       }
       [big, small].forEach(function (el) {
         if (!el) return;
         el.src = src; el.hidden = false;
-        el.alt = [bike.name, pickedColour, byId(bike.builds, picked("build")).label, byId(bike.wheels, picked("wheels")).label].join(", ");
+        el.alt = [bike.name, pickedColour, byId(bike.builds, picked("build")).label].concat(wheels.length ? byId(wheels, picked("wheels")).label : []).join(", ");
       });
     };
     img.src = src;
   }
 
   function picked(name) {
-    var el = form.querySelector('input[name="' + name + '"]:checked');
+    var el = form.querySelector('input[name="' + name + '"]:checked:not(:disabled)');
     return el ? el.value : "";
   }
+  function optionValue(label) {
+    var i = bike.options.map(function (o) { return o.label; }).indexOf(label);
+    return i < 0 ? "" : picked("o" + i);
+  }
+  function priceOf(b) { return typeof b.price === "number" ? b.price : b.price[picked("wheels")]; }
+  function shown(o) { return !o.onlyFor || o.onlyFor.indexOf(picked("build")) > -1; }
   function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
   function showError(name, msg) {
     var el = form.querySelector('[data-group="' + name + '"] .crx-fq__err');
     el.textContent = msg; el.hidden = !msg;
   }
   function total() {
-    var sum = byId(bike.builds, picked("build")).price[picked("wheels")];
+    var sum = priceOf(byId(bike.builds, picked("build")));
     bike.upgrades.forEach(function (u, i) { if (form.elements["u" + i].checked) sum += u.price; });
     return sum;
   }
   function update() {
-    var build = byId(bike.builds, picked("build")), wheels = picked("wheels");
+    var build = byId(bike.builds, picked("build"));
     bike.builds.forEach(function (b) {
-      form.querySelector('[data-build-price="' + b.id + '"]').textContent = money(b.price[wheels]);
+      form.querySelector('[data-build-price="' + b.id + '"]').textContent = money(priceOf(b));
     });
-    bike.wheels.forEach(function (w) {
+    wheels.forEach(function (w) {
       form.querySelector('[data-wheel-price="' + w.id + '"]').textContent = money(build.price[w.id]);
     });
-    /* Switch off choices this build can't have, and clear them if they were picked */
+    /* Hide options this build doesn't have, and switch off choices it can't have */
     bike.options.forEach(function (o, i) {
+      var box = form.querySelector('[data-group="o' + i + '"]');
+      box.hidden = box.disabled = !shown(o);
+      if (!shown(o)) showError("o" + i, "");
       o.choices.forEach(function (c, n) {
         if (!c.notFor) return;
         var input = form.querySelectorAll('input[name="o' + i + '"]')[n];
@@ -3039,6 +3190,7 @@ function crxInitQuoteForm() {
     totalEl.textContent = money(total());
     if (pagePrice) pagePrice.textContent = money(total());
     showPhoto();
+    if (storyEl) storyEl.setSize(optionValue("Frame size"));
   }
 
   form.addEventListener("change", function (e) {
@@ -3051,7 +3203,7 @@ function crxInitQuoteForm() {
   function problem() {
     var first = null;
     bike.options.forEach(function (o, i) {
-      var missing = !picked("o" + i);
+      var missing = shown(o) && !picked("o" + i);
       showError("o" + i, missing ? "Please pick one." : "");
       if (missing && !first) first = { el: form.querySelector('[data-group="o' + i + '"] input:not(:disabled)'), msg: "Please choose: " + o.label + "." };
     });
@@ -3074,8 +3226,9 @@ function crxInitQuoteForm() {
       return;
     }
 
-    var options = { "Build": byId(bike.builds, picked("build")).label, "Wheels": byId(bike.wheels, picked("wheels")).label };
-    bike.options.forEach(function (o, i) { options[o.label] = picked("o" + i); });
+    var options = { "Build": byId(bike.builds, picked("build")).label };
+    if (wheels.length) options["Wheels"] = byId(wheels, picked("wheels")).label;
+    bike.options.forEach(function (o, i) { if (shown(o)) options[o.label] = picked("o" + i); });
     if (bike.upgrades.length) options["Upgrades"] = bike.upgrades.filter(function (u, i) { return form.elements["u" + i].checked; })
       .map(function (u) { return u.label; }).join(", ") || "None";
 
@@ -3114,6 +3267,313 @@ function crxInitQuoteForm() {
       button.textContent = "Request a quote";
     }).then(function () { clearTimeout(timer); });
   });
+}
+
+/* The page under the bike: photos, wheels, sizes, specs. Built from bike.story.
+   Adds the "Specs, sizes and geometry" link under the price and a Back to top button. */
+function crxQuoteStory(bike, form, priceWrap, esc) {
+  var st = bike.story;
+  if (!st || !(bike.storyLive || /[?&]crxstory=1/.test(location.search))) return null;
+  var host = document.querySelector("section.js-product");
+  if (!host) return null;
+  var base = bike.photos + "story/";
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function img(file, alt, cls) {
+    return '<img class="' + (cls || "") + '" src="' + esc(base + file) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async">';
+  }
+  function boxes(items, cls) {
+    return '<div class="crx-st__boxes ' + cls + '">' + items.map(function (b) {
+      return '<div class="crx-st__box"><h3>' + esc(b[0]) + '</h3><p>' + esc(b[1]) + '</p></div>';
+    }).join("") + '</div>';
+  }
+  function paras(list) { return list.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join(""); }
+
+  var g = st.geometry, cur = Math.max(0, g.sizes.indexOf(g.start));
+  var html =
+    /* Hero on the riding photo */
+    '<section class="crx-st__hero" id="crx-details">' + img(st.hero.img, "", "crx-st__bg") + '<div class="crx-st__shade"></div>' +
+      '<div class="crx-st__in"><div class="crx-st__intro"><h2>' + esc(st.hero.title) + '</h2><div>' + paras(st.hero.text) + '</div></div>' +
+      '<div class="crx-st__stats">' + st.hero.stats.map(function (s) {
+        return '<div><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></div>';
+      }).join("") + '</div></div></section>' +
+    /* Colours, wheels, tires */
+    '<section class="crx-st__beige"><div class="crx-st__in">' +
+      '<h2>' + esc(st.colours.title) + '</h2><p class="crx-st__sub">' + esc(st.colours.text) + '</p>' +
+      '<div class="crx-st__two">' + st.colours.items.map(function (c) {
+        return '<figure>' + img(c[1], bike.name + " in " + c[0]) + '<figcaption class="crx-st__cap">' + esc(c[0]) + '</figcaption></figure>';
+      }).join("") + '</div>' +
+      '<h3 class="crx-st__h3">' + esc(st.wheels.title) + '</h3>' +
+      '<div class="crx-st__two">' + st.wheels.items.map(function (w) {
+        return '<div class="crx-st__wheel">' + img(w[1], w[0] + " wheel") + '<h4>' + esc(w[0]) + '</h4><p>' + esc(w[2]) + '</p></div>';
+      }).join("") + '</div>' +
+      '<p class="crx-st__small">' + esc(st.wheels.text) + '</p>' +
+      (st.note ? '<div class="crx-st__note"><h3 class="crx-st__h3">' + esc(st.note.title) + '</h3>' + paras(st.note.text) + '</div>' : "") +
+    '</div></section>' +
+    /* Close-up photos */
+    '<section class="crx-st__plain crx-st__plain--top"><div class="crx-st__in"><h2>' + esc(st.gallery.title) + '</h2>' +
+      '<div class="crx-st__gallery">' + st.gallery.items.map(function (p) {
+        return '<figure>' + img(p[0], p[1]) + '<figcaption><strong>' + esc(p[1]) + '</strong><span>' + esc(p[2]) + '</span></figcaption></figure>';
+      }).join("") + '</div></div></section>' +
+    /* The shop */
+    '<section class="crx-st__plain"><div class="crx-st__in"><h2>' + esc(st.shop.title) + '</h2><p class="crx-st__lead">' + esc(st.shop.text) + '</p>' +
+      boxes(st.shop.items, "crx-st__boxes--beige") + '</div></section>' +
+    /* Sizes */
+    '<section class="crx-st__dark"><div class="crx-st__in"><h2>Find your size</h2>' +
+      '<p class="crx-st__sub">Explore the geometry for each frame size. If you\'re between sizes or unsure, let us know in your request.</p>' +
+      '<div class="crx-st__sizes" role="group" aria-label="Frame size">' + g.sizes.map(function (z, i) {
+        return '<button type="button" data-size="' + i + '" aria-pressed="' + (i === cur) + '">' + esc(z) + '</button>';
+      }).join("") + '</div>' +
+      '<div class="crx-st__keys" aria-live="polite">' + g.rows.slice(0, 4).map(function (r) {
+        return '<div><span>' + esc(r[0]) + ' (mm)</span><strong></strong></div>';
+      }).join("") + '</div>' +
+      '<div class="crx-st__scroll"><table class="crx-st__geo"><thead><tr><th scope="col">Full geometry</th>' +
+        g.sizes.map(function (z) { return '<th scope="col">' + esc(z) + '</th>'; }).join("") + '</tr></thead><tbody>' +
+        g.rows.map(function (r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (v) { return '<td>' + esc(v) + '</td>'; }).join("") + '</tr>';
+        }).join("") + '</tbody></table></div>' +
+      '<p class="crx-st__fine">All measurements in mm.<span class="crx-st__phone"> Tap a size and the chart slides to it, or swipe to compare.</span></p>' +
+    '</div></section>' +
+    /* Features on the riding photo */
+    '<section class="crx-st__photo">' + img(st.features.img, "", "crx-st__bg") + '<div class="crx-st__shade"></div>' +
+      '<div class="crx-st__in"><h2>' + esc(st.features.title) + '</h2>' + boxes(st.features.items, "crx-st__boxes--glass") + '</div></section>' +
+    /* Specs */
+    '<section class="crx-st__plain crx-st__plain--specs"><div class="crx-st__in"><h2>Specs</h2><dl class="crx-st__specs">' + st.specs.map(function (r) {
+        return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+      }).join("") + '</dl></div></section>' +
+    /* Red band */
+    '<section class="crx-st__red"><div class="crx-st__in crx-st__redin"><div><h2>' + esc(st.cta.title) + '</h2><p>' + esc(st.cta.text) + '</p>' +
+      '<p class="crx-st__contact"><a href="mailto:' + esc(st.cta.email) + '">' + esc(st.cta.email) + '</a> \u00b7 (613) 730-2856 \u00b7 1115 Bank Street, Ottawa</p>' +
+      '<p class="crx-st__fine2">' + esc(st.cta.note) + '</p></div>' +
+      '<a class="crx-st__btn" href="#" data-to-form>Request a quote</a></div></section>';
+
+  var F = "'Barlow Condensed',Arial,sans-serif";
+  var css =
+    '.crx-st{font-family:Barlow,Arial,sans-serif;color:#141414;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}' +
+    '.crx-st *{box-sizing:border-box}' +
+    '.crx-st section{position:relative;padding:56px 20px;margin:0}' +
+    '.crx-st__in{position:relative;max-width:1184px;margin:0 auto}' +
+    '.crx-st h2,.crx-st h3,.crx-st h4{font-family:' + F + ';font-weight:700;line-height:1;margin:0;letter-spacing:0;text-transform:none;color:inherit}' +
+    '.crx-st h2{font-size:40px;margin:0 0 16px}' +
+    '.crx-st p{margin:0}' +
+    '.crx-st figure{margin:0}' +
+    '.crx-st img{display:block;max-width:100%;height:auto;border-radius:0}' +
+    '.crx-st__bg{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;pointer-events:none}' +
+    '.crx-st__shade{position:absolute;inset:0}' +
+    '.crx-st__sub{font-size:17px;color:#4a4a4a;margin:0 0 28px!important}' +
+    '.crx-st__h3{font-size:26px!important;margin:48px 0 16px!important}' +
+    /* Hero */
+    '.crx-st .crx-st__hero{background:#141414;color:#fff;overflow:hidden}' +
+    '.crx-st__hero .crx-st__bg{object-position:62% center}' +
+    '.crx-st__hero .crx-st__shade{background:linear-gradient(180deg,rgba(20,20,20,.82) 0%,rgba(20,20,20,.6) 45%,rgba(20,20,20,.88) 100%)}' +
+    '.crx-st__intro{display:grid;gap:20px;margin-bottom:36px}' +
+    '.crx-st__intro h2{font-size:54px;line-height:.95;margin:0}' +
+    '.crx-st__intro p{font-size:18px;line-height:1.6;color:#e4ded5;margin:0 0 14px}' +
+    '.crx-st__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
+    '.crx-st__stats div{background:#222;padding:20px 16px}' +
+    '.crx-st__stats strong{display:block;font-family:' + F + ';font-size:40px;font-weight:700;line-height:1;color:#fff}' +
+    '.crx-st__stats span{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:#bdb6ab}' +
+    /* Beige */
+    '.crx-st .crx-st__beige{background:#f1ede6}' +
+    '.crx-st__two{display:grid;gap:24px}' +
+    '.crx-st__cap{margin-top:8px;text-align:center;font-family:' + F + ';font-size:24px;font-weight:700}' +
+    '.crx-st__wheel{padding:8px 4px 0}' +
+    '.crx-st__wheel img{height:240px!important;width:auto!important;margin:0 auto 24px;filter:drop-shadow(0 14px 14px rgba(0,0,0,.18));transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}' +
+    '@media(hover:hover){.crx-st__wheel:hover img{transform:translateY(-8px) rotate(-8deg);filter:drop-shadow(0 22px 20px rgba(0,0,0,.28))}}' +
+    '.crx-st__wheel h4{font-size:26px;margin:0 0 8px}' +
+    '.crx-st__wheel p,.crx-st__note p{color:#3a3a3a}' +
+    '.crx-st__small{font-size:15px;color:#4a4a4a;margin-top:14px!important}' +
+    '.crx-st__note{margin-top:56px}.crx-st__note .crx-st__h3{margin:0 0 12px!important}.crx-st__note p{font-size:18px;line-height:1.6;margin:0 0 10px}' +
+    /* Plain sections */
+    '.crx-st .crx-st__plain{background:#fff}' +
+    '.crx-st .crx-st__plain--top{padding-bottom:0}' +
+    '.crx-st__gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}' +
+    '.crx-st__gallery img{width:100%;aspect-ratio:1/1;object-fit:cover}' +
+    '.crx-st__gallery figure:first-child{grid-column:1/-1}.crx-st__gallery figure:first-child img{aspect-ratio:4/3}' +
+    '.crx-st__gallery figcaption{padding-top:10px}' +
+    '.crx-st__gallery strong{display:block;font-family:' + F + ';font-size:20px;line-height:1.1}' +
+    '.crx-st__gallery span{display:block;margin-top:4px;font-size:15px;line-height:1.4;color:#4a4a4a}' +
+    '.crx-st__gallery figure:first-child strong{font-size:24px}' +
+    '.crx-st__lead{font-size:17px;line-height:1.6;color:#3a3a3a;margin:0 0 24px!important;max-width:720px}' +
+    '.crx-st__boxes{display:grid;gap:12px}' +
+    '.crx-st__box{padding:24px 20px}' +
+    '.crx-st__box h3{font-size:26px;line-height:1.05;margin:0 0 10px}' +
+    '.crx-st__boxes--beige .crx-st__box{background:#f1ede6}.crx-st__boxes--beige p{color:#3a3a3a}' +
+    /* Sizes */
+    '.crx-st .crx-st__dark{background:#141414;color:#fff}' +
+    '.crx-st__dark .crx-st__sub{color:#bdb6ab}' +
+    '.crx-st__sizes{display:flex;justify-content:space-between;margin-bottom:24px;border-bottom:1px solid #333}' +
+    '.crx-st__sizes button{min-width:44px;min-height:48px;padding:10px 0;margin:0 0 -1px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#d9d3ca;font-family:' + F + ';font-size:23px;font-weight:700;line-height:1;cursor:pointer;box-shadow:none}' +
+    '.crx-st__sizes button:hover{color:#fff;border-bottom-color:#8f897f}' +
+    '.crx-st__sizes button[aria-pressed=true]{color:#fff;border-bottom-color:#fff}' +
+    '.crx-st button:focus-visible,.crx-st a:focus-visible{outline:3px solid #A41314;outline-offset:2px}' +
+    '.crx-st__keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:28px}' +
+    '.crx-st__keys div{background:#222;padding:16px}' +
+    '.crx-st__keys span{display:block;font-size:13px;color:#bdb6ab}' +
+    '.crx-st__keys strong{display:block;margin-top:4px;font-family:' + F + ';font-size:36px;font-weight:700;line-height:1}' +
+    '.crx-st__scroll{overflow-x:auto;margin:0 -20px;padding:0 20px}' +
+    '.crx-st__geo{width:560px;border-collapse:collapse;font-size:14px;text-align:center;color:#e4ded5;background:transparent;margin:0}' +
+    '.crx-st__geo th,.crx-st__geo td{padding:9px 6px;border:0;border-bottom:1px solid #2c2c2c;background:transparent;color:inherit;white-space:nowrap}' +
+    '.crx-st__geo thead th{border-bottom:1px solid #555;color:#bdb6ab;font-weight:700}' +
+    '.crx-st__geo th:first-child{position:sticky;left:0;z-index:1;background:#141414;box-shadow:-20px 0 0 #141414;text-align:left;padding-left:0;color:#bdb6ab;font-weight:500}' +
+    '.crx-st__geo thead th:first-child{color:#fff;font-weight:700}' +
+    '.crx-st__geo .crx-st__on{background:#241415;color:#fff;font-weight:700}' +
+    '.crx-st__geo thead .crx-st__on{border-bottom:2px solid #fff}' +
+    '.crx-st__fine{margin-top:12px!important;font-size:14px;color:#8f897f}' +
+    /* Features photo */
+    '.crx-st .crx-st__photo{background:#141414;color:#fff;overflow:hidden}' +
+    '.crx-st__photo .crx-st__bg{object-position:48% 40%}' +
+    '.crx-st__photo .crx-st__shade{background:linear-gradient(180deg,rgba(20,20,20,.35) 0%,rgba(20,20,20,.55) 35%,rgba(20,20,20,.85) 100%)}' +
+    '.crx-st__photo h2{margin:200px 0 24px}' +
+    '.crx-st__boxes--glass .crx-st__box{background:rgba(20,20,20,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
+    '.crx-st__boxes--glass h3{font-size:28px}.crx-st__boxes--glass p{color:#e6e1d8}' +
+    /* Specs */
+    '.crx-st .crx-st__plain--specs{padding-top:48px}' +
+    '.crx-st__plain--specs h2{font-size:36px}' +
+    '.crx-st__specs{margin:0;font-size:16px}' +
+    '.crx-st__specs div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:11px 0;border-bottom:1px solid #e2dbd0}' +
+    '.crx-st__specs dt{color:#5a5a5a;font-weight:400;margin:0}.crx-st__specs dd{margin:0;font-weight:500}' +
+    /* Red band */
+    '.crx-st .crx-st__red{background:#A41314;color:#fff}' +
+    '.crx-st__redin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:28px}' +
+    '.crx-st__redin>div{max-width:700px}' +
+    '.crx-st__red p{font-size:18px;line-height:1.6;margin:0 0 10px}' +
+    '.crx-st__red .crx-st__contact{font-size:16px}.crx-st__red .crx-st__contact a{color:#fff;font-weight:700;text-decoration:underline}' +
+    '.crx-st__red .crx-st__fine2{font-size:16px;color:#f6dede;margin:0}' +
+    '.crx-st__btn{display:block;width:100%;text-align:center;background:#fff;color:#A41314!important;font-size:18px;font-weight:700;padding:16px 32px;text-decoration:none!important}' +
+    '.crx-st__btn:hover{background:#f6dede}' +
+    /* Link under the price, Back to top */
+    '.crx-st-jump{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 8px;font-size:16px;font-weight:700;color:#141414!important;text-decoration:underline;text-underline-offset:4px}' +
+    '.crx-st-jump:focus-visible,.crx-st-top:focus-visible{outline:3px solid #A41314;outline-offset:2px}' +
+    '.crx-st-top{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:60px;height:60px;padding:0;border:0;border-radius:0;background:#141414;color:#fff;font-family:' + F + ';font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .2s,visibility .2s}' +
+    '.crx-st-top span{font-size:22px;line-height:1}' +
+    '.crx-st-top:hover{background:#A41314}' +
+    '.crx-st-top[data-off]{opacity:0;visibility:hidden}' +
+    '@media(min-width:768px){' +
+      '.crx-st section{padding:88px 48px}' +
+      '.crx-st h2{font-size:56px;margin-bottom:16px}' +
+      '.crx-st__phone{display:none}' +
+      '.crx-st__h3{font-size:30px!important}' +
+      '.crx-st .crx-st__hero{padding:88px 48px 72px}' +
+      '.crx-st__hero .crx-st__bg{object-position:70% center}' +
+      '.crx-st__hero .crx-st__shade{background:linear-gradient(90deg,rgba(20,20,20,.94) 0%,rgba(20,20,20,.8) 38%,rgba(20,20,20,.25) 75%,rgba(20,20,20,.45) 100%)}' +
+      '.crx-st__intro{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px;align-items:end;margin-bottom:64px}' +
+      '.crx-st__intro h2{font-size:72px}' +
+      '.crx-st__stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}' +
+      '.crx-st__stats div{background:#141414;padding:28px 24px}' +
+      '.crx-st__stats strong{font-size:48px}.crx-st__stats span{font-size:15px;margin-top:10px}' +
+      '.crx-st .crx-st__beige{padding:80px 48px 72px}' +
+      '.crx-st__two{grid-template-columns:1fr 1fr}' +
+      '.crx-st__cap{font-size:30px}' +
+      '.crx-st__wheel img{height:260px!important}' +
+      '.crx-st__gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}' +
+      '.crx-st__gallery figure:first-child{grid-column:auto}' +
+      '.crx-st__gallery img,.crx-st__gallery figure:first-child img{aspect-ratio:5/4}' +
+      '.crx-st__gallery strong,.crx-st__gallery figure:first-child strong{font-size:26px}.crx-st__gallery span{font-size:16px}' +
+      '.crx-st__lead{font-size:19px;margin-bottom:40px!important}' +
+      '.crx-st__boxes{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}' +
+      '.crx-st__box{padding:36px 30px}.crx-st__box h3{font-size:30px}' +
+      '.crx-st .crx-st__dark{padding:80px 48px}' +
+      '.crx-st__sizes{justify-content:flex-start;flex-wrap:wrap;gap:4px 28px;margin-bottom:32px}' +
+      '.crx-st__sizes button{font-size:26px;padding:10px 2px}' +
+      '.crx-st__keys{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:32px}' +
+      '.crx-st__keys div{padding:24px}.crx-st__keys span{font-size:14px}.crx-st__keys strong{font-size:44px;margin-top:6px}' +
+      '.crx-st__scroll{margin:0;padding:0}' +
+      '.crx-st__geo{width:100%;font-size:15px}' +
+      '.crx-st .crx-st__photo{padding:96px 48px}' +
+      '.crx-st__photo .crx-st__shade{background:linear-gradient(180deg,rgba(20,20,20,.35) 0%,rgba(20,20,20,.75) 100%)}' +
+      '.crx-st__photo h2{margin:240px 0 32px}' +
+      '.crx-st__boxes--glass .crx-st__box{padding:32px 30px}' +
+      '.crx-st .crx-st__plain--specs{padding:72px 48px 88px}' +
+      '.crx-st__plain--specs h2{font-size:40px}' +
+      '.crx-st__specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}' +
+      '.crx-st .crx-st__red{padding:80px 48px}' +
+      '.crx-st__btn{display:inline-block;width:auto}' +
+      '.crx-st-top{right:32px;bottom:32px}' +
+    '}' +
+    '@media(min-width:1100px){.crx-st__intro h2{font-size:88px}.crx-st__stats strong{font-size:56px}}' +
+    '@media(prefers-reduced-motion:reduce){.crx-st__wheel img,.crx-st-top{transition:none}}';
+
+  if (!document.querySelector('link[href*="family=Barlow"]')) {
+    var font = document.createElement("link");
+    font.rel = "stylesheet";
+    font.href = "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap";
+    document.head.appendChild(font);
+  }
+  var style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  var el = document.createElement("div");
+  el.className = "crx-st";
+  el.innerHTML = html;
+  host.parentNode.insertBefore(el, host.nextSibling);
+
+  /* Link under the price */
+  var jump = document.createElement("a");
+  jump.className = "crx-st-jump";
+  jump.href = "#crx-details";
+  jump.innerHTML = 'Specs, sizes and geometry <span aria-hidden="true">\u2193</span>';
+  priceWrap.parentNode.insertBefore(jump, priceWrap.nextSibling);
+
+  /* Size picker */
+  var sizeBtns = el.querySelectorAll(".crx-st__sizes button");
+  var keys = el.querySelectorAll(".crx-st__keys strong");
+  var table = el.querySelector(".crx-st__geo"), scroller = el.querySelector(".crx-st__scroll");
+  function show(i, slide) {
+    cur = i;
+    [].forEach.call(sizeBtns, function (b, n) { b.setAttribute("aria-pressed", n === i); });
+    [].forEach.call(keys, function (k, n) { k.textContent = g.rows[n][i + 1]; });
+    [].forEach.call(table.rows, function (tr) {
+      [].forEach.call(tr.cells, function (c, n) { c.classList.toggle("crx-st__on", n === i + 1); });
+    });
+    if (slide && scroller.scrollWidth > scroller.clientWidth) {
+      var cell = table.rows[0].cells[i + 1], label = table.rows[0].cells[0];
+      scroller.scrollTo({ left: Math.max(0, cell.offsetLeft - label.offsetWidth - 8), behavior: calm ? "auto" : "smooth" });
+    }
+  }
+  el.querySelector(".crx-st__sizes").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) show(+b.getAttribute("data-size"), true);
+  });
+  show(cur, false);
+
+  /* Buttons that go back to the form */
+  function toForm(e) {
+    e.preventDefault();
+    var f = document.querySelector(".crx-fq");
+    if (f) f.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  }
+  [].forEach.call(el.querySelectorAll("[data-to-form]"), function (a) { a.addEventListener("click", toForm); });
+
+  /* Back to top: shows once the customer is past the form */
+  var top = document.createElement("button");
+  top.type = "button";
+  top.className = "crx-st-top";
+  top.setAttribute("aria-label", "Back to top");
+  top.setAttribute("data-off", "");
+  top.innerHTML = '<span aria-hidden="true">\u2191</span>Top';
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    var h1 = document.querySelector("h1");
+    if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  });
+  document.body.appendChild(top);
+  var ticking = false;
+  function place() {
+    ticking = false;
+    var past = host.getBoundingClientRect().bottom < 0;
+    if (past) top.removeAttribute("data-off"); else top.setAttribute("data-off", "");
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
+  place();
+
+  return {
+    setSize: function (v) {
+      var i = g.sizes.indexOf(v);
+      if (i > -1 && i !== cur) show(i, false);
+    }
+  };
 }
 
 /* ───────────────────────────────────────────────────
