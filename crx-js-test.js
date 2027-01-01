@@ -3096,7 +3096,15 @@ function crxInitQuoteForm() {
   /* Replace the cart form and the "out of stock" line with the quote form */
   if (cartForm) cartForm.classList.add("crx-fq-hide");
   var stock = column.querySelector(".out-of-stock");
-  if (stock) stock.classList.add("crx-fq-hide");
+  if (stock) stock.parentNode.removeChild(stock); /* gone, so Google doesn't read "Out of stock" */
+  /* Tell Google it can be ordered now and comes later (built to order). Adds no stock. */
+  var offer = document.querySelector('[itemprop="offers"]');
+  if (offer && !offer.querySelector('[itemprop="availability"]')) {
+    var avail = document.createElement("link");
+    avail.setAttribute("itemprop", "availability");
+    avail.href = "https://schema.org/BackOrder";
+    offer.appendChild(avail);
+  }
   column.insertBefore(form, cartForm && cartForm.parentNode === column ? cartForm : priceWrap.parentNode.nextSibling);
 
   /* Photos, sizes and specs under the product (bike.story) */
