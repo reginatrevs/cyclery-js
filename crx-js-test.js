@@ -2846,7 +2846,7 @@ var CRX_QUOTE_BIKES = {
     upgrades: [], /* e.g. { label: "AB03 bar and stem with extensions", price: 230 } */
     /* The page below the form. storyLive: false = only shows with ?crxstory=1 in the link.
        Images are in the photos folder + "story/". Geometry from the Factor ELARA product manual. */
-    storyLive: false,
+    storyLive: true,
     story: {
       hero: {
         img: "hero.jpg", title: "Road speed, gravel ready.",
