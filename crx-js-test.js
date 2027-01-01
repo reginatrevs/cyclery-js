@@ -2919,7 +2919,8 @@ var CRX_QUOTE_BIKES = {
     photoNote: "Photo shows the colour. Parts vary by build.",
     /* Factor's frameset photos: parts that don't come with it are greyed out */
     buildPhotos: { frame: "story/frameset-", wheels: "story/frameset-wheels-" },
-    buildPhotoNote: "Greyed out parts are not included.",
+    buildPhotoNote: { frame: "Greyed out parts are not included.",
+      wheels: "Greyed out parts are not included. Wheel decals in the photo may not match your pick." },
     /* CAD, matched to Factor Canada on Dec 23, 2026. Same price for every colour. */
     builds: [
       { id: "frame",  label: "Frameset",                   price: 7299 },
@@ -3203,7 +3204,7 @@ function crxInitQuoteForm() {
         gallery.parentNode.insertBefore(wrap, gallery);
         gallery.classList.add("crx-fq-hide");
       }
-      if (photoNote) photoNote.textContent = start && bike.buildPhotoNote ? bike.buildPhotoNote : bike.photoNote;
+      if (photoNote) photoNote.textContent = start && bike.buildPhotoNote && bike.buildPhotoNote[picked("build")] || bike.photoNote;
       [big, small].forEach(function (el) {
         if (!el) return;
         el.src = src; el.hidden = false;
