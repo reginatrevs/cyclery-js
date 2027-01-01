@@ -2839,13 +2839,13 @@ var CRX_QUOTE_BIKES = {
       { label: "Colour", choices: ["Virescent Blue", "Matte Carbon"], preselect: true },
       { label: "Frame size", choices: ["49", "52", "54", "56", "58", "61"], notSure: true },
       { label: "Crank length", choices: ["165 mm", "170 mm", { label: "172.5 mm", notFor: ["record"] }], notSure: true },
-      { label: "Bar width", choices: ["36 cm", "38 cm", "40 cm"], notSure: true, note: "One-piece AB07 bar and stem." },
-      { label: "Stem length", choices: ["80 mm", "90 mm", "100 mm", "110 mm", "120 mm", "130 mm", "140 mm"], notSure: true },
+      { label: "Bar width", choices: ["36 cm", "38 cm", "40 cm"], notSure: true, note: "AB07 bar and stem, all in one piece." },
+      { label: "Stem length", choices: ["80 mm", "90 mm", "100 mm", "110 mm", "120 mm", "130 mm"], notSure: true }, /* AB07 is 80 to 130 per Factor launch book. Ask Vince if 140 exists. */
       { label: "Seatpost setback", choices: ["0 mm", "20 mm"], notSure: true }
     ],
     upgrades: [], /* e.g. { label: "AB03 bar and stem with extensions", price: 230 } */
     /* The page below the form. storyLive: false = only shows with ?crxstory=1 in the link.
-       Images are in the photos folder + "story/". Geometry from Factor, Dec 29, 2026. */
+       Images are in the photos folder + "story/". Geometry from the Factor ELARA product manual. */
     storyLive: false,
     story: {
       hero: {
@@ -2853,20 +2853,19 @@ var CRX_QUOTE_BIKES = {
         text: ["The ELARA brings road race speed to gravel, with an aero frame and fork, stable handling at speed and room for tires up to 57 mm.",
                "At The Cyclery, we bring it all together with a build tailored to you, your riding and your goals."],
         stats: [["57 mm", "tire clearance with 1x"], ["5 to 8%", "less drag than the OSTRO Gravel"],
-                ["<1,100 g", "frame weight (size M, painted)"], ["1x13", "SRAM XPLR or Campagnolo Record 13x"]]
+                ["<1,100 g", "frame weight (size M, unpainted)"], ["1x13", "SRAM XPLR or Campagnolo Record 13x"]]
       },
       colours: { title: "2 colours", text: "Pick your colour and wheels in the form.",
         items: [["Virescent Blue", "colour-virescent-blue.png"], ["Matte Carbon", "colour-matte-carbon.png"]] },
-      wheels: { title: "Choose your wheels", text: "Prices in the form are for the full bike with the wheels you pick.",
-        items: [["Black Inc 46", "wheel-46.webp", "46 mm deep rims. A light, easy-handling all-rounder for mixed terrain and climbing."],
-                ["Black Inc 64", "wheel-64.webp", "64 mm deep aero rims for more speed on fast, open gravel. Made for 47 mm tires and up."]] },
+      /* Wheel cards: rows are label + value */
+      wheels: { title: "Choose your wheels",
+        items: [{ name: "Black Inc 46", img: "wheel-46.webp", depth: "46 mm", text: "Light and easy to handle on any terrain.",
+                  rows: [["Best for", "Mixed terrain and climbing"], ["Price", "Included in the price shown"]] },
+                { name: "Black Inc 64", img: "wheel-64.webp", depth: "64 mm", text: "Deep aero rims for more speed. Made for 47 mm tires and up.",
+                  rows: [["Best for", "Fast, open gravel"], ["Price", "About C$700 more on any build"]] }] },
       note: { title: "Room for big tires",
         text: ["Fit tires up to 57 mm wide with a 1x groupset, or up to 47 mm with 2x.",
                "The Black Inc 64 wheels are made for 47 mm tires and up, so there's plenty of room for rough roads."] },
-      gallery: { title: "Up close",
-        items: [["close-cockpit.jpg", "One-piece AB07 cockpit", "Integrated computer mount and hidden hoses."],
-                ["close-drivetrain.jpg", "1x13 drivetrain", "SRAM XPLR or Campagnolo Record 13x."],
-                ["close-wheels.jpg", "Black Inc 64 wheels", "Deep aero rims for fast, open gravel."]] },
       shop: { title: "Building your Factor at The Cyclery",
         text: "Every Factor we sell is built and set up here at our Ottawa shop. Whether you know exactly what you're after or need a hand deciding, we'll work through the options with you.",
         items: [["Fit and component choices", "Not sure about your frame size, stem length or bar width? We can help narrow down the options."],
@@ -2884,19 +2883,24 @@ var CRX_QUOTE_BIKES = {
           ["Seat tube angle", "75\u00b0", "74.5\u00b0", "74.5\u00b0", "74.5\u00b0", "74\u00b0", "74\u00b0"],
           ["BB drop", 82, 82, 80, 80, 80, 80],
           ["Trail", 61.7, 61, 60.4, 59.8, 59.8, 59.8],
-          ["Fork offset", 56, 56, 51, 51, 51, 51]
+          ["Fork offset", 56, 56, 51, 51, 51, 51],
+          ["Seat tube length", 450, 468, 483, 500, 523, 545],
+          ["Stock bar x stem", "380x80", "380x90", "400x100", "400x100", "400x110", "400x110"],
+          ["Stock crank length", 165, 170, 170, 170, 172.5, 172.5]
         ]
       },
       features: { img: "ride.jpg", title: "Made for fast gravel",
         items: [["Aero frame and fork", "Drawn from the ONE and OSTRO VAM, with 5 to 8% less drag than the OSTRO Gravel."],
-                ["One-piece AB07 cockpit", "The Black Inc gravel bar with a built-in computer mount, sized to you from 36 to 40 cm."],
+                ["AB07 cockpit", "The Black Inc gravel bar and stem in one piece, with the computer mount built in. Sized to you from 36 to 40 cm."],
                 ["Storage in the frame", "A downtube storage bag keeps your tube and tools off your back and out of the wind."]] },
       specs: [
-        ["Frame", "Carbon: Toray and Nippon Graphite"], ["Frame weight", "Under 1,100 g (size M, painted)"],
-        ["Bar and stem", "Black Inc AB07, 36 to 40 cm, 80 to 140 mm stem"], ["Seatpost", "0 or 20 mm setback"],
+        ["Frame", "Carbon: Toray and Nippon Graphite"], ["Frame weight", "Under 1,100 g (size M, unpainted)"],
+        ["Bar and stem", "Black Inc AB07, 36 to 40 cm, 80 to 130 mm stem"], ["Seatpost", "0 or 20 mm setback"],
         ["Bottom bracket", "CeramicSpeed T47A"], ["Tire clearance", "57 mm"],
-        ["Wheels", "Black Inc 46 or 64, 700c"], ["Included", "Computer mount, downtube storage bag"],
-        ["Warranty", "Factor limited lifetime"]
+        ["Wheels", "Black Inc 46 or 64, 700c"], ["Drivetrain", "1x or 2x, mechanical or electronic (47 mm tire clearance with 2x)"],
+        ["Brakes", "Flat mount disc"], ["Axles", "12 x 100 mm front, 12 x 142 mm rear"],
+        ["Derailleur hanger", "UDH"], ["Mounts", "2 bottle cages, top tube bag mounts"],
+        ["Included", "Computer mount, downtube storage bag"], ["Warranty", "Factor limited lifetime"]
       ],
       cta: { title: "Have a build in mind?",
         text: "Give us a call, send us an email or stop by the shop. We're always happy to talk bikes.",
@@ -3190,7 +3194,7 @@ function crxInitQuoteForm() {
     totalEl.textContent = money(total());
     if (pagePrice) pagePrice.textContent = money(total());
     showPhoto();
-    if (storyEl) storyEl.setSize(optionValue("Frame size"));
+    if (storyEl) { storyEl.setSize(optionValue("Frame size")); storyEl.setColour(optionValue("Colour")); }
   }
 
   form.addEventListener("change", function (e) {
@@ -3283,7 +3287,7 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     return '<img class="' + (cls || "") + '" src="' + esc(base + file) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async">';
   }
   function boxes(items, cls) {
-    return '<div class="crx-st__boxes ' + cls + '">' + items.map(function (b) {
+    return '<div class="crx-st__boxes crx-st-rv ' + cls + '">' + items.map(function (b) {
       return '<div class="crx-st__box"><h3>' + esc(b[0]) + '</h3><p>' + esc(b[1]) + '</p></div>';
     }).join("") + '</div>';
   }
@@ -3293,28 +3297,31 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
   var html =
     /* Hero on the riding photo */
     '<section class="crx-st__hero" id="crx-details">' + img(st.hero.img, "", "crx-st__bg") + '<div class="crx-st__shade"></div>' +
-      '<div class="crx-st__in"><div class="crx-st__intro"><h2>' + esc(st.hero.title) + '</h2><div>' + paras(st.hero.text) + '</div></div>' +
-      '<div class="crx-st__stats">' + st.hero.stats.map(function (s) {
+      '<div class="crx-st__in"><div class="crx-st__intro crx-st-rv"><h2>' + esc(st.hero.title) + '</h2><div>' + paras(st.hero.text) + '</div></div>' +
+      '<div class="crx-st__stats crx-st-rv">' + st.hero.stats.map(function (s) {
         return '<div><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></div>';
       }).join("") + '</div></div></section>' +
     /* Colours, wheels, tires */
     '<section class="crx-st__beige"><div class="crx-st__in">' +
       '<h2>' + esc(st.colours.title) + '</h2><p class="crx-st__sub">' + esc(st.colours.text) + '</p>' +
-      '<div class="crx-st__two">' + st.colours.items.map(function (c) {
-        return '<figure>' + img(c[1], bike.name + " in " + c[0]) + '<figcaption class="crx-st__cap">' + esc(c[0]) + '</figcaption></figure>';
-      }).join("") + '</div>' +
+      '<div class="crx-st__colour crx-st-rv"><div class="crx-st__stage">' + st.colours.items.map(function (c, i) {
+        return img(c[1], bike.name + " in " + c[0], i ? "" : "crx-st__shown");
+      }).join("") + '</div><div class="crx-st__names" role="group" aria-label="Colour">' + st.colours.items.map(function (c, i) {
+        return '<button type="button" data-colour="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(c[0]) + '</button>';
+      }).join("") + '</div></div>' +
       '<h3 class="crx-st__h3">' + esc(st.wheels.title) + '</h3>' +
-      '<div class="crx-st__two">' + st.wheels.items.map(function (w) {
-        return '<div class="crx-st__wheel">' + img(w[1], w[0] + " wheel") + '<h4>' + esc(w[0]) + '</h4><p>' + esc(w[2]) + '</p></div>';
+      '<div class="crx-st__cards">' + st.wheels.items.map(function (w) {
+        return '<div class="crx-st__wheel crx-st-rv"><div class="crx-st__tile">' + img(w.img, w.name + " wheel") + '</div>' +
+          '<div class="crx-st__body"><div class="crx-st__top"><h4>' + esc(w.name) + '</h4><div class="crx-st__depth"><strong>' + esc(w.depth) + '</strong><span>rim depth</span></div></div>' +
+          '<p>' + esc(w.text) + '</p><dl>' + w.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join("") + '</dl></div></div>';
       }).join("") + '</div>' +
-      '<p class="crx-st__small">' + esc(st.wheels.text) + '</p>' +
       (st.note ? '<div class="crx-st__note"><h3 class="crx-st__h3">' + esc(st.note.title) + '</h3>' + paras(st.note.text) + '</div>' : "") +
     '</div></section>' +
     /* Close-up photos */
-    '<section class="crx-st__plain crx-st__plain--top"><div class="crx-st__in"><h2>' + esc(st.gallery.title) + '</h2>' +
+    (st.gallery ?     '<section class="crx-st__plain crx-st__plain--top"><div class="crx-st__in"><h2>' + esc(st.gallery.title) + '</h2>' +
       '<div class="crx-st__gallery">' + st.gallery.items.map(function (p) {
         return '<figure>' + img(p[0], p[1]) + '<figcaption><strong>' + esc(p[1]) + '</strong><span>' + esc(p[2]) + '</span></figcaption></figure>';
-      }).join("") + '</div></div></section>' +
+      }).join("") + '</div></div></section>' : "") +
     /* The shop */
     '<section class="crx-st__plain"><div class="crx-st__in"><h2>' + esc(st.shop.title) + '</h2><p class="crx-st__lead">' + esc(st.shop.text) + '</p>' +
       boxes(st.shop.items, "crx-st__boxes--beige") + '</div></section>' +
@@ -3324,7 +3331,7 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
       '<div class="crx-st__sizes" role="group" aria-label="Frame size">' + g.sizes.map(function (z, i) {
         return '<button type="button" data-size="' + i + '" aria-pressed="' + (i === cur) + '">' + esc(z) + '</button>';
       }).join("") + '</div>' +
-      '<div class="crx-st__keys" aria-live="polite">' + g.rows.slice(0, 4).map(function (r) {
+      '<div class="crx-st__keys crx-st-rv" aria-live="polite">' + g.rows.slice(0, 4).map(function (r) {
         return '<div><span>' + esc(r[0]) + ' (mm)</span><strong></strong></div>';
       }).join("") + '</div>' +
       '<div class="crx-st__scroll"><table class="crx-st__geo"><thead><tr><th scope="col">Full geometry</th>' +
@@ -3332,13 +3339,13 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
         g.rows.map(function (r) {
           return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (v) { return '<td>' + esc(v) + '</td>'; }).join("") + '</tr>';
         }).join("") + '</tbody></table></div>' +
-      '<p class="crx-st__fine">All measurements in mm.<span class="crx-st__phone"> Tap a size and the chart slides to it, or swipe to compare.</span></p>' +
+      '<p class="crx-st__fine">All measurements in mm. Stock bar, stem and crank are where we start, and we can change them in your build.<span class="crx-st__phone"> Tap a size and the chart slides to it, or swipe to compare.</span></p>' +
     '</div></section>' +
     /* Features on the riding photo */
     '<section class="crx-st__photo">' + img(st.features.img, "", "crx-st__bg") + '<div class="crx-st__shade"></div>' +
       '<div class="crx-st__in"><h2>' + esc(st.features.title) + '</h2>' + boxes(st.features.items, "crx-st__boxes--glass") + '</div></section>' +
     /* Specs */
-    '<section class="crx-st__plain crx-st__plain--specs"><div class="crx-st__in"><h2>Specs</h2><dl class="crx-st__specs">' + st.specs.map(function (r) {
+    '<section class="crx-st__plain crx-st__plain--specs"><div class="crx-st__in"><h2>Specs</h2><dl class="crx-st__specs crx-st-rv">' + st.specs.map(function (r) {
         return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
       }).join("") + '</dl></div></section>' +
     /* Red band */
@@ -3374,16 +3381,34 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     '.crx-st__stats strong{display:block;font-family:' + F + ';font-size:40px;font-weight:700;line-height:1;color:#fff}' +
     '.crx-st__stats span{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:#bdb6ab}' +
     /* Beige */
-    '.crx-st .crx-st__beige{background:#f1ede6}' +
+    '.crx-st .crx-st__beige{background:#fff}' +
     '.crx-st__two{display:grid;gap:24px}' +
-    '.crx-st__cap{margin-top:8px;text-align:center;font-family:' + F + ';font-size:24px;font-weight:700}' +
-    '.crx-st__wheel{padding:8px 4px 0}' +
-    '.crx-st__wheel img{height:240px!important;width:auto!important;margin:0 auto 24px;filter:drop-shadow(0 14px 14px rgba(0,0,0,.18));transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}' +
-    '@media(hover:hover){.crx-st__wheel:hover img{transform:translateY(-8px) rotate(-8deg);filter:drop-shadow(0 22px 20px rgba(0,0,0,.28))}}' +
-    '.crx-st__wheel h4{font-size:26px;margin:0 0 8px}' +
+    '.crx-st__stage{display:grid;max-width:820px;margin:0 auto}' +
+    '.crx-st__stage img{grid-area:1/1;width:100%;opacity:0;transition:opacity .5s ease}' +
+    '.crx-st__stage img.crx-st__shown{opacity:1}' +
+    '.crx-st__names{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;margin-top:12px}' +
+    '.crx-st__names button{min-height:44px;padding:8px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#6b645b;font-family:' + F + ';font-size:24px;font-weight:600;cursor:pointer}' +
+    '.crx-st__names button:hover{color:#141414}' +
+    '.crx-st__names button[aria-pressed=true]{color:#141414;font-weight:700;border-bottom-color:#141414}' +
+    '.crx-st__cards{display:grid;gap:16px}' +
+    '.crx-st__wheel{border:1px solid #e3ddd3;background:#fff;display:flex;flex-direction:column}' +
+    '.crx-st__tile{background:#f4f2ee;display:flex;align-items:center;justify-content:center;padding:24px 16px}' +
+    '.crx-st__tile img{height:170px!important;width:auto!important;filter:drop-shadow(0 12px 12px rgba(0,0,0,.18));transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}' +
+    '@media(hover:hover){.crx-st__wheel:hover .crx-st__tile img{transform:translateY(-8px) rotate(-8deg);filter:drop-shadow(0 22px 20px rgba(0,0,0,.28))}}' +
+    '.crx-st__body{padding:20px}' +
+    '.crx-st__top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}' +
+    '.crx-st__wheel h4{font-size:26px;margin:0}' +
+    '.crx-st__depth{text-align:right;flex:none}' +
+    '.crx-st__depth strong{display:block;font-family:' + F + ';font-size:26px;font-weight:700;line-height:1}' +
+    '.crx-st__depth span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6b645b;margin-top:2px}' +
+    '.crx-st__wheel p{font-size:16px;margin:0 0 16px}' +
+    '.crx-st__wheel dl{margin:0;border-top:1px solid #e3ddd3}' +
+    '.crx-st__wheel dl div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #eee8df;font-size:15px}' +
+    '.crx-st__wheel dl div:last-child{border-bottom:0;padding-bottom:0}' +
+    '.crx-st__wheel dt{color:#6b645b;margin:0;font-weight:400}.crx-st__wheel dd{margin:0;font-weight:600}' +
     '.crx-st__wheel p,.crx-st__note p{color:#3a3a3a}' +
     '.crx-st__small{font-size:15px;color:#4a4a4a;margin-top:14px!important}' +
-    '.crx-st__note{margin-top:56px}.crx-st__note .crx-st__h3{margin:0 0 12px!important}.crx-st__note p{font-size:18px;line-height:1.6;margin:0 0 10px}' +
+    '.crx-st__note{margin-top:32px}.crx-st__note .crx-st__h3{margin:0 0 12px!important}.crx-st__note p{font-size:18px;line-height:1.6;margin:0 0 10px}' +
     /* Plain sections */
     '.crx-st .crx-st__plain{background:#fff}' +
     '.crx-st .crx-st__plain--top{padding-bottom:0}' +
@@ -3437,16 +3462,17 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     '.crx-st .crx-st__red{background:#A41314;color:#fff}' +
     '.crx-st__redin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:28px}' +
     '.crx-st__redin>div{max-width:700px}' +
-    '.crx-st__red p{font-size:18px;line-height:1.6;margin:0 0 10px}' +
-    '.crx-st__red .crx-st__contact{font-size:16px}.crx-st__red .crx-st__contact a{color:#fff;font-weight:700;text-decoration:underline}' +
-    '.crx-st__red .crx-st__fine2{font-size:16px;color:#f6dede;margin:0}' +
+    '.crx-st__red h2{margin-bottom:10px}.crx-st__red p{font-size:18px;line-height:1.45;margin:0 0 16px}' +
+    '.crx-st__red .crx-st__contact{font-size:16px;margin:0 0 2px}.crx-st__red .crx-st__contact a{color:#fff;font-weight:700;text-decoration:underline}' +
+    '.crx-st__red .crx-st__fine2{font-size:15px;line-height:1.4;color:#f6dede;margin:0}' +
     '.crx-st__btn{display:block;width:100%;text-align:center;background:#fff;color:#A41314!important;font-size:18px;font-weight:700;padding:16px 32px;text-decoration:none!important}' +
     '.crx-st__btn:hover{background:#f6dede}' +
     /* Link under the price, Back to top */
     '.crx-st-jump{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 8px;font-size:16px;font-weight:700;color:#141414!important;text-decoration:underline;text-underline-offset:4px}' +
     '.crx-st-jump:focus-visible,.crx-st-top:focus-visible{outline:3px solid #A41314;outline-offset:2px}' +
-    '.crx-st-top{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:60px;height:60px;padding:0;border:0;border-radius:0;background:#141414;color:#fff;font-family:' + F + ';font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .2s,visibility .2s}' +
+    '.crx-st-top{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:60px;height:60px;padding:0;border:0;border-radius:0;background:#141414;color:#fff;font-family:' + F + ';font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.25);transition:opacity .2s,visibility .2s}' +
     '.crx-st-top span{font-size:22px;line-height:1}' +
+    '.crx-st-stock{margin:8px 0 0!important}' +
     '.crx-st-top:hover{background:#A41314}' +
     '.crx-st-top[data-off]{opacity:0;visibility:hidden}' +
     '@media(min-width:768px){' +
@@ -3463,9 +3489,9 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
       '.crx-st__stats div{background:#141414;padding:28px 24px}' +
       '.crx-st__stats strong{font-size:48px}.crx-st__stats span{font-size:15px;margin-top:10px}' +
       '.crx-st .crx-st__beige{padding:80px 48px 72px}' +
+      '.crx-st__cards{grid-template-columns:1fr 1fr;gap:20px}.crx-st__body{padding:24px 28px 28px}.crx-st__tile{padding:32px 16px}.crx-st__tile img{height:210px!important}' +
       '.crx-st__two{grid-template-columns:1fr 1fr}' +
-      '.crx-st__cap{font-size:30px}' +
-      '.crx-st__wheel img{height:260px!important}' +
+      '.crx-st__names button{font-size:28px}' +
       '.crx-st__gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}' +
       '.crx-st__gallery figure:first-child{grid-column:auto}' +
       '.crx-st__gallery img,.crx-st__gallery figure:first-child img{aspect-ratio:5/4}' +
@@ -3492,7 +3518,9 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
       '.crx-st-top{right:32px;bottom:32px}' +
     '}' +
     '@media(min-width:1100px){.crx-st__intro h2{font-size:88px}.crx-st__stats strong{font-size:56px}}' +
-    '@media(prefers-reduced-motion:reduce){.crx-st__wheel img,.crx-st-top{transition:none}}';
+    '.crx-st-rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}' +
+    '.crx-st-rv.crx-st-in{opacity:1;transform:none}' +
+    '@media(prefers-reduced-motion:reduce){.crx-st__tile img,.crx-st-top,.crx-st__stage img{transition:none}.crx-st-rv{opacity:1;transform:none;transition:none}}';
 
   if (!document.querySelector('link[href*="family=Barlow"]')) {
     var font = document.createElement("link");
@@ -3515,6 +3543,41 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
   jump.href = "#crx-details";
   jump.innerHTML = 'Specs, sizes and geometry <span aria-hidden="true">\u2193</span>';
   priceWrap.parentNode.insertBefore(jump, priceWrap.nextSibling);
+
+  /* Colour photo: the name buttons swap it */
+  var formColour = null;
+  var colourImgs = el.querySelectorAll(".crx-st__stage img"), colourBtns = el.querySelectorAll(".crx-st__names button");
+  function showColour(i) {
+    [].forEach.call(colourImgs, function (im, n) { im.classList.toggle("crx-st__shown", n === i); });
+    [].forEach.call(colourBtns, function (b, n) { b.setAttribute("aria-pressed", n === i); });
+  }
+  /* Colours change on their own every few seconds until the customer picks one */
+  var colourNow = 0, auto = !calm && colourImgs.length > 1, inView = false, hovering = false;
+  var colourBox = el.querySelector(".crx-st__colour");
+  function stopAuto() { auto = false; }
+  setInterval(function () {
+    if (auto && inView && !hovering && !document.hidden) { colourNow = (colourNow + 1) % colourImgs.length; showColour(colourNow); }
+  }, 3500);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (l) { inView = l[0].isIntersecting; }, { threshold: 0.4 }).observe(colourBox);
+  } else inView = true;
+  colourBox.addEventListener("mouseenter", function () { hovering = true; });
+  colourBox.addEventListener("mouseleave", function () { hovering = false; });
+  el.querySelector(".crx-st__names").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) { stopAuto(); colourNow = +b.getAttribute("data-colour"); showColour(colourNow); }
+  });
+
+  /* Sections fade up as they come into view */
+  var parts = el.querySelectorAll(".crx-st-rv");
+  if (calm || !("IntersectionObserver" in window)) {
+    [].forEach.call(parts, function (p) { p.classList.add("crx-st-in"); });
+  } else {
+    var seen = new IntersectionObserver(function (list) {
+      list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("crx-st-in"); seen.unobserve(x.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    [].forEach.call(parts, function (p) { seen.observe(p); });
+  }
 
   /* Size picker */
   var sizeBtns = el.querySelectorAll(".crx-st__sizes button");
@@ -3568,10 +3631,40 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
   place();
 
+  /* Under Frame size in the form: what that size comes with */
+  var stockRows = g.rows.filter(function (r) { return /^Stock /.test(r[0]); });
+  var stockNote = null;
+  var sizeLegend = [].filter.call(form.querySelectorAll(".crx-fq__group legend"), function (l) { return l.textContent === "Frame size"; })[0];
+  if (stockRows.length && sizeLegend) {
+    stockNote = document.createElement("p");
+    stockNote.className = "crx-fq__note crx-st-stock";
+    stockNote.setAttribute("aria-live", "polite");
+    sizeLegend.parentNode.appendChild(stockNote);
+  }
+  function stockText(v) {
+    if (!stockNote) return;
+    var i = g.sizes.indexOf(v);
+    if (i < 0) { stockNote.textContent = ""; stockNote.hidden = true; return; }
+    var bs = String(stockRows[0][i + 1]).split("x"), crank = stockRows[1] ? stockRows[1][i + 1] : "";
+    stockNote.textContent = "Size " + v + " usually comes with a " + (bs[0] / 10) + " cm bar, " + bs[1] + " mm stem" +
+      (crank ? " and " + crank + " mm cranks" : "") + ". You can pick something else below.";
+    stockNote.hidden = false;
+  }
+  stockText("");
+
   return {
     setSize: function (v) {
       var i = g.sizes.indexOf(v);
       if (i > -1 && i !== cur) show(i, false);
+      stockText(v);
+    },
+    setColour: function (v) {
+      /* First call is the form's starting colour; a later change means the customer picked one */
+      if (formColour !== null && v !== formColour) {
+        var i = st.colours.items.map(function (c) { return c[0]; }).indexOf(v);
+        if (i > -1) { stopAuto(); colourNow = i; showColour(i); }
+      }
+      formColour = v;
     }
   };
 }
