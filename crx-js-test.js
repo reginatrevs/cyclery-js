@@ -2859,13 +2859,12 @@ var CRX_QUOTE_BIKES = {
         items: [["Virescent Blue", "colour-virescent-blue.png"], ["Matte Carbon", "colour-matte-carbon.png"]] },
       /* Wheel cards: rows are label + value */
       wheels: { title: "Choose your wheels",
-        items: [{ name: "Black Inc 46", img: "wheel-46.webp", depth: "46 mm", text: "Light and easy to handle on any terrain.",
-                  rows: [["Best for", "Mixed terrain and climbing"], ["Price", "Included in the price shown"]] },
-                { name: "Black Inc 64", img: "wheel-64.webp", depth: "64 mm", text: "Deep aero rims for more speed. Made for 47 mm tires and up.",
-                  rows: [["Best for", "Fast, open gravel"], ["Price", "About C$700 more on any build"]] }] },
-      note: { title: "Room for big tires",
-        text: ["Fit tires up to 57 mm wide with a 1x groupset, or up to 47 mm with 2x.",
-               "The Black Inc 64 wheels are made for 47 mm tires and up, so there's plenty of room for rough roads."] },
+        /* Only facts from Factor's ELARA launch book. 46 details to confirm with Vince. */
+        items: [{ name: "Black Inc 46", img: "wheel-46.webp", depth: "46 mm", text: "The shallower of the two wheel options.",
+                  rows: [["Price", "Included in the price shown"]] },
+                { name: "Black Inc 64", img: "wheel-64.webp", depth: "64 mm", text: "Deep aero rims made for the fastest gravel courses.",
+                  rows: [["Tires", "Built around 50 mm, fits up to 57 mm"], ["Inner width", "30 mm"], ["Price", "About C$700 more on any build"]] }] },
+      tires: { title: "Room for big tires", text: "Frame clearance", items: [["57 mm", "with 1x"], ["47 mm", "with 2x"]] },
       shop: { title: "Building your Factor at The Cyclery",
         text: "Every Factor we sell is built and set up here at our Ottawa shop. Whether you know exactly what you're after or need a hand deciding, we'll work through the options with you.",
         items: [["Fit and component choices", "Not sure about your frame size, stem length or bar width? We can help narrow down the options."],
@@ -3315,7 +3314,8 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
           '<div class="crx-st__body"><div class="crx-st__top"><h4>' + esc(w.name) + '</h4><div class="crx-st__depth"><strong>' + esc(w.depth) + '</strong><span>rim depth</span></div></div>' +
           '<p>' + esc(w.text) + '</p><dl>' + w.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join("") + '</dl></div></div>';
       }).join("") + '</div>' +
-      (st.note ? '<div class="crx-st__note"><h3 class="crx-st__h3">' + esc(st.note.title) + '</h3>' + paras(st.note.text) + '</div>' : "") +
+      (st.tires ? '<div class="crx-st__tires crx-st-rv"><div><strong>' + esc(st.tires.title) + '</strong><span>' + esc(st.tires.text) + '</span></div>' +
+        st.tires.items.map(function (t) { return '<div><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join("") + '</div>' : "") +
     '</div></section>' +
     /* Close-up photos */
     (st.gallery ?     '<section class="crx-st__plain crx-st__plain--top"><div class="crx-st__in"><h2>' + esc(st.gallery.title) + '</h2>' +
@@ -3377,11 +3377,11 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     '.crx-st__intro h2{font-size:54px;line-height:.95;margin:0}' +
     '.crx-st__intro p{font-size:18px;line-height:1.6;color:#e4ded5;margin:0 0 14px}' +
     '.crx-st__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
-    '.crx-st__stats div{background:#222;padding:20px 16px}' +
+    '.crx-st__stats div{background:#141414;padding:20px 16px}' +
     '.crx-st__stats strong{display:block;font-family:' + F + ';font-size:40px;font-weight:700;line-height:1;color:#fff}' +
     '.crx-st__stats span{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:#bdb6ab}' +
     /* Beige */
-    '.crx-st .crx-st__beige{background:#fff}' +
+    '.crx-st .crx-st__beige{background:#fff;padding-bottom:24px}' +
     '.crx-st__two{display:grid;gap:24px}' +
     '.crx-st__stage{display:grid;max-width:820px;margin:0 auto}' +
     '.crx-st__stage img{grid-area:1/1;width:100%;opacity:0;transition:opacity .5s ease}' +
@@ -3408,7 +3408,14 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     '.crx-st__wheel dt{color:#6b645b;margin:0;font-weight:400}.crx-st__wheel dd{margin:0;font-weight:600}' +
     '.crx-st__wheel p,.crx-st__note p{color:#3a3a3a}' +
     '.crx-st__small{font-size:15px;color:#4a4a4a;margin-top:14px!important}' +
-    '.crx-st__note{margin-top:32px}.crx-st__note .crx-st__h3{margin:0 0 12px!important}.crx-st__note p{font-size:18px;line-height:1.6;margin:0 0 10px}' +
+    '.crx-st__tires{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid #e3ddd3;margin-top:16px}' +
+    '.crx-st__tires>div{padding:16px 20px}' +
+    '.crx-st__tires>div+div{border-top:1px solid #e3ddd3}' +
+    '.crx-st__tires>div:first-child{grid-column:1/-1}' +
+    '.crx-st__tires>div+div+div{border-left:1px solid #e3ddd3}' +
+    '.crx-st__tires strong{display:block;font-family:' + F + ';font-size:22px;font-weight:700;line-height:1.1}' +
+    '.crx-st__tires b{display:block;font-family:' + F + ';font-size:30px;font-weight:700;line-height:1}' +
+    '.crx-st__tires span{display:block;margin-top:4px;font-size:13px;color:#6b645b}' +
     /* Plain sections */
     '.crx-st .crx-st__plain{background:#fff}' +
     '.crx-st .crx-st__plain--top{padding-bottom:0}' +
@@ -3423,7 +3430,7 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     '.crx-st__boxes{display:grid;gap:12px}' +
     '.crx-st__box{padding:24px 20px}' +
     '.crx-st__box h3{font-size:26px;line-height:1.05;margin:0 0 10px}' +
-    '.crx-st__boxes--beige .crx-st__box{background:#f1ede6}.crx-st__boxes--beige p{color:#3a3a3a}' +
+    '.crx-st__boxes--beige .crx-st__box{background:#f4f4f4}.crx-st__boxes--beige p{color:#3a3a3a}' +
     /* Sizes */
     '.crx-st .crx-st__dark{background:#141414;color:#fff}' +
     '.crx-st__dark .crx-st__sub{color:#bdb6ab}' +
@@ -3488,7 +3495,8 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
       '.crx-st__stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}' +
       '.crx-st__stats div{background:#141414;padding:28px 24px}' +
       '.crx-st__stats strong{font-size:48px}.crx-st__stats span{font-size:15px;margin-top:10px}' +
-      '.crx-st .crx-st__beige{padding:80px 48px 72px}' +
+      '.crx-st .crx-st__beige{padding:80px 48px 24px}' +
+      '.crx-st__tires{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);margin-top:20px;border-top:1px solid #e3ddd3}.crx-st__tires>div{border-top:0;padding:20px 28px}.crx-st__tires>div:first-child{grid-column:auto}.crx-st__tires>div+div{border-left:1px solid #e3ddd3}' +
       '.crx-st__cards{grid-template-columns:1fr 1fr;gap:20px}.crx-st__body{padding:24px 28px 28px}.crx-st__tile{padding:32px 16px}.crx-st__tile img{height:210px!important}' +
       '.crx-st__two{grid-template-columns:1fr 1fr}' +
       '.crx-st__names button{font-size:28px}' +
