@@ -2907,7 +2907,7 @@ var CRX_QUOTE_BIKES = {
     }
   },
   "ostro-vam": {
-    live: false,
+    live: true,
     slug: "factor-ostro-vam",
     name: "Factor Ostro VAM",
     /* One photo per colour, e.g. ostro-vam/icon-blue.jpg */
@@ -2939,7 +2939,7 @@ var CRX_QUOTE_BIKES = {
     upgrades: [],
     /* Page below the form. Only facts from Factor's site and the 2024 launch book.
        No riding photos yet: hero and features use a plain dark background. */
-    storyLive: false,
+    storyLive: true,
     story: {
       hero: {
         img: "hero.jpg", dark: true, title: "A race bike for more than race day.",
@@ -3516,9 +3516,9 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     /* Features photo */
     '.crx-st .crx-st__photo{background:#141414;color:#fff;overflow:hidden}' +
     '.crx-st__photo .crx-st__bg{object-position:48% 40%}' +
-    '.crx-st__photo .crx-st__shade{background:linear-gradient(180deg,rgba(20,20,20,.35) 0%,rgba(20,20,20,.55) 35%,rgba(20,20,20,.85) 100%)}' +
+    '.crx-st__photo .crx-st__shade{background:linear-gradient(180deg,rgba(20,20,20,.5) 0%,rgba(20,20,20,.72) 35%,rgba(20,20,20,.9) 100%)}' +
     '.crx-st__photo h2{margin:200px 0 24px}.crx-st__photo--plain h2{margin-top:0!important}.crx-st .crx-st__photo--plain{background:#fff;color:#141414}.crx-st__photo--plain .crx-st__boxes--glass .crx-st__box{background:#f4f2ee;-webkit-backdrop-filter:none;backdrop-filter:none}.crx-st__photo--plain .crx-st__boxes--glass p{color:#3a3a3a}.crx-st__cards--one{max-width:580px}' +
-    '.crx-st__boxes--glass .crx-st__box{background:rgba(20,20,20,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
+    '.crx-st__boxes--glass .crx-st__box{background:rgba(20,20,20,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
     '.crx-st__boxes--glass h3{font-size:28px}.crx-st__boxes--glass p{color:#e6e1d8}' +
     /* Specs */
     '.crx-st .crx-st__plain--specs{padding-top:48px}' +
@@ -3527,7 +3527,7 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     '.crx-st__specs div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:11px 0;border-bottom:1px solid #e2dbd0}' +
     '.crx-st__specs dt{color:#5a5a5a;font-weight:400;margin:0}.crx-st__specs dd{margin:0;font-weight:500}' +
     /* Red band */
-    '.crx-st__flead{font-size:17px;line-height:1.55;color:#f1ede6;text-shadow:0 1px 12px rgba(0,0,0,.7);max-width:640px;margin:-8px 0 24px!important}.crx-st__flead b{color:#fff}' +
+    '.crx-st__flead{font-size:18px;line-height:1.55;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7);max-width:640px;margin:-8px 0 24px!important}.crx-st__flead b{color:#fff}' +
     '.crx-st .crx-st__moment{background:#141414;color:#fff;padding-top:40px;padding-bottom:40px}' +
     '.crx-st__momin{display:grid;gap:12px}' +
     '.crx-st__momin>strong{font-family:' + F + ';font-size:76px;font-weight:700;line-height:.9;color:#A41314;letter-spacing:-.01em}' +
@@ -3584,7 +3584,7 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
       '.crx-st__scroll{margin:0;padding:0}' +
       '.crx-st__geo{width:100%;font-size:15px}' +
       '.crx-st .crx-st__photo{padding:96px 48px}' +
-      '.crx-st__photo .crx-st__shade{background:linear-gradient(180deg,rgba(20,20,20,.35) 0%,rgba(20,20,20,.75) 100%)}' +
+      '.crx-st__photo .crx-st__shade{background:linear-gradient(180deg,rgba(20,20,20,.5) 0%,rgba(20,20,20,.7) 45%,rgba(20,20,20,.88) 100%)}' +
       '.crx-st__photo h2{margin:240px 0 32px}' +
       '.crx-st__boxes--glass .crx-st__box{padding:32px 30px}' +
       '.crx-st .crx-st__plain--specs{padding:72px 48px 88px}' +
