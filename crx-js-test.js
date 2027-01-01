@@ -2808,7 +2808,10 @@ function crxInitGiftGuide() {
    TO ADD A BIKE: copy a block in CRX_QUOTE_BIKES and change
    slug, name, builds, prices and options.
    price: one number, or one per wheel id if the wheels change the price.
-   onlyFor: build ids that get this option (hidden for the others).
+   onlyFor: build ids that get this option (greyed out for the others,
+   with offNote saying why).
+   buildPhotos: photo file start per build id, for builds that look
+   different (framesets). The colour is added to the end.
    live: false = hidden from customers. Preview it on any
    product page by adding ?crxquote=elara to the link.
    ─────────────────────────────────────────────────── */
@@ -2914,6 +2917,9 @@ var CRX_QUOTE_BIKES = {
     photos: "https://reginatrevs.github.io/cyclery-js/ostro-vam/",
     photoName: ["Colour"],
     photoNote: "Photo shows the colour. Parts vary by build.",
+    /* Factor's frameset photos: parts that don't come with it are greyed out */
+    buildPhotos: { frame: "story/frameset-", wheels: "story/frameset-wheels-" },
+    buildPhotoNote: "Greyed out parts are not included.",
     /* CAD, matched to Factor Canada on Dec 23, 2026. Same price for every colour. */
     builds: [
       { id: "frame",  label: "Frameset",                   price: 7299 },
@@ -2927,10 +2933,10 @@ var CRX_QUOTE_BIKES = {
     options: [
       /* Colours as Factor lists them on its OSTRO VAM page, Dec 31, 2026 */
       { label: "Colour", choices: ["Icon Blue", "White Chrome", "Gloss Chrome", "Black", "Arctic Chrome", "Terracotta"], preselect: true },
-      { label: "Wheel decals", choices: ["Black", "Silver"], preselect: true, onlyFor: ["wheels", "ultegra", "force", "dura", "red"], note: "Black Inc 48/58 wheels." },
+      { label: "Wheel decals", choices: ["Black", "Silver"], preselect: true, onlyFor: ["wheels", "ultegra", "force", "dura", "red"], note: "Black Inc 48/58 wheels.", offNote: "Wheels aren't part of the frameset." },
       { label: "Frame size", choices: ["45", "49", "52", "54", "56", "58", "61"], notSure: true },
-      { label: "Crank length", choices: ["165 mm", "170 mm", "172.5 mm"], notSure: true, onlyFor: ["ultegra", "force", "dura", "red"] },
-      { label: "Bottom bracket", choices: ["Shimano", "SRAM"], notSure: true, onlyFor: ["frame", "wheels"], note: "Match it to the groupset you'll use." },
+      { label: "Crank length", choices: ["165 mm", "170 mm", "172.5 mm"], notSure: true, onlyFor: ["ultegra", "force", "dura", "red"], offNote: "Cranks come with complete bikes." },
+      { label: "Bottom bracket", choices: ["Shimano", "SRAM"], notSure: true, onlyFor: ["frame", "wheels"], note: "Match it to the groupset you'll use.", offNote: "Complete bikes come with the right one." },
       /* Bar, stem and setback sizes not confirmed by Factor yet, confirm with Vince */
       { label: "Bar width", choices: ["36 cm", "38 cm", "40 cm", "42 cm"], notSure: true, note: "Black Inc aero bar and stem, all in one piece." },
       { label: "Stem length", choices: ["80 mm", "90 mm", "100 mm", "110 mm", "120 mm", "130 mm", "140 mm"], notSure: true },
@@ -3048,7 +3054,7 @@ function crxInitQuoteForm() {
     return '<fieldset class="crx-fq__group" data-group="' + name + '"><legend>' + esc(title) + '</legend>' +
       (note ? '<p class="crx-fq__note">' + esc(note) + '</p>' : "") +
       '<div class="crx-fq__opts ' + (cls || "") + '">' + inner + '</div>' +
-      '<p class="crx-fq__err" hidden></p></fieldset>';
+      '<p class="crx-fq__off" hidden></p><p class="crx-fq__err" hidden></p></fieldset>';
   }
   function field(name, label, type, auto, required, max) {
     return '<label class="crx-fq__field"><span>' + label + (required ? "" : " (optional)") + '</span>' +
@@ -3099,6 +3105,9 @@ function crxInitQuoteForm() {
     '.crx-fq__title{font-size:22px;font-weight:800;margin:28px 0 16px;line-height:1.2}' +
     '.crx-fq__group{border:0;margin:0 0 22px;padding:0;min-width:0}' +
     '.crx-fq__group legend{font-size:16px;font-weight:700;margin:0 0 8px;padding:0}' +
+    '.crx-fq__group--off legend,.crx-fq__group--off .crx-fq__note,.crx-fq__group--off .crx-fq__opts{opacity:.4}' +
+    '.crx-fq__group--off .crx-fq__opt{cursor:not-allowed}' +
+    '.crx-fq__off{font-size:13px;color:#555;margin:6px 0 0}' +
     '.crx-fq__note{font-size:14px;color:#555;margin:0 0 8px}' +
     '.crx-fq__opts{display:flex;flex-wrap:wrap;gap:8px}' +
     '.crx-fq__opts--rows{flex-direction:column}' +
@@ -3165,13 +3174,15 @@ function crxInitQuoteForm() {
 
   /* Photo that matches the picked build, wheels and colour */
   var gallery = document.querySelector(".js-thumbslide");
-  var small = form.querySelector(".crx-fq__photo--small"), big = null, wanted = "";
+  var small = form.querySelector(".crx-fq__photo--small"), big = null, wanted = "", photoNote = null;
   function showPhoto() {
     if (!bike.photos) return;
     var pickedColour = optionValue("Colour");
-    var src = bike.photos + (bike.photoName || ["Colour"]).map(function (k) {
-      return (k === "build" || k === "wheels" ? picked(k) : optionValue(k)).toLowerCase().replace(/ /g, "-");
-    }).join("-") + ".jpg";
+    var start = bike.buildPhotos && bike.buildPhotos[picked("build")];
+    var src = start ? bike.photos + start + pickedColour.toLowerCase().replace(/ /g, "-") + ".webp" :
+      bike.photos + (bike.photoName || ["Colour"]).map(function (k) {
+        return (k === "build" || k === "wheels" ? picked(k) : optionValue(k)).toLowerCase().replace(/ /g, "-");
+      }).join("-") + ".jpg";
     if (src === wanted) return;
     wanted = src;
     var img = new Image();
@@ -3184,14 +3195,14 @@ function crxInitQuoteForm() {
         big.className = "crx-fq__photo crx-fq__photo--big";
         wrap.appendChild(big);
         if (bike.photoNote) {
-          var note = document.createElement("p");
-          note.className = "crx-fq__photonote";
-          note.textContent = bike.photoNote;
-          wrap.appendChild(note);
+          photoNote = document.createElement("p");
+          photoNote.className = "crx-fq__photonote";
+          wrap.appendChild(photoNote);
         }
         gallery.parentNode.insertBefore(wrap, gallery);
         gallery.classList.add("crx-fq-hide");
       }
+      if (photoNote) photoNote.textContent = start && bike.buildPhotoNote ? bike.buildPhotoNote : bike.photoNote;
       [big, small].forEach(function (el) {
         if (!el) return;
         el.src = src; el.hidden = false;
@@ -3232,8 +3243,13 @@ function crxInitQuoteForm() {
     /* Hide options this build doesn't have, and switch off choices it can't have */
     bike.options.forEach(function (o, i) {
       var box = form.querySelector('[data-group="o' + i + '"]');
-      box.hidden = box.disabled = !shown(o);
-      if (!shown(o)) showError("o" + i, "");
+      var off = !shown(o);
+      box.disabled = off;
+      box.classList.toggle("crx-fq__group--off", off);
+      var offEl = box.querySelector(".crx-fq__off");
+      offEl.textContent = off ? (o.offNote || "Not part of this build.") : "";
+      offEl.hidden = !off;
+      if (off) showError("o" + i, "");
       o.choices.forEach(function (c, n) {
         if (!c.notFor) return;
         var input = form.querySelectorAll('input[name="o' + i + '"]')[n];
@@ -3358,8 +3374,8 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     /* Colours, wheels, tires */
     '<section class="crx-st__beige"><div class="crx-st__in">' +
       '<h2>' + esc(st.colours.title) + '</h2><p class="crx-st__sub">' + esc(st.colours.text) + '</p>' +
-      '<div class="crx-st__colour crx-st-rv"><div class="crx-st__stage">' + st.colours.items.map(function (c, i) {
-        return img(c[1], bike.name + " in " + c[0], i ? "" : "crx-st__shown");
+      '<div class="crx-st__colour crx-st-rv"><div class="crx-st__track">' + st.colours.items.map(function (c, i) {
+        return '<figure class="crx-st__slide' + (i ? '' : ' crx-st__shown') + '">' + img(c[1], bike.name + " in " + c[0]) + '</figure>';
       }).join("") + '</div><div class="crx-st__names" role="group" aria-label="Colour">' + st.colours.items.map(function (c, i) {
         return '<button type="button" data-colour="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(c[0]) + '</button>';
       }).join("") + '</div></div>' +
@@ -3442,13 +3458,14 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     /* Beige */
     '.crx-st .crx-st__beige{background:#fff;padding-bottom:24px}' +
     '.crx-st__two{display:grid;gap:24px}' +
-    '.crx-st__stage{display:grid;max-width:820px;margin:0 auto}' +
-    '.crx-st__stage img{grid-area:1/1;width:100%;opacity:0;transition:opacity .5s ease}' +
-    '.crx-st__stage img.crx-st__shown{opacity:1}' +
+    '.crx-st__track{position:relative;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;width:100vw;margin-left:calc(50% - 50vw);padding:0 calc(50vw - min(300px,39vw)) 8px;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
+    '.crx-st__track::-webkit-scrollbar{display:none}' +
+    '.crx-st__slide{flex:0 0 min(600px,78vw);margin:0;scroll-snap-align:center}' +
+    '.crx-st__slide img{width:100%;opacity:.35;transition:opacity .4s ease}' +
+    '.crx-st__slide.crx-st__shown img{opacity:1}' +
     '.crx-st__names{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;margin-top:12px}' +
     '.crx-st__names button{min-height:44px;padding:8px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#6b645b;font-family:' + F + ';font-size:24px;font-weight:600;cursor:pointer}' +
     '.crx-st__names button:hover{color:#141414}' +
-    '.crx-st__stage{touch-action:pan-y}' +
     '@media(max-width:767px){.crx-st__names{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:0 22px;margin:12px -20px 0;padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.crx-st__names::-webkit-scrollbar{display:none}.crx-st__names button{flex:none;white-space:nowrap;font-size:22px}}' +
     '.crx-st__names button[aria-pressed=true]{color:#141414;font-weight:700;border-bottom-color:#141414}' +
     '.crx-st__cards{display:grid;gap:16px}' +
@@ -3598,7 +3615,7 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     '@media(min-width:1100px){.crx-st__intro h2{font-size:88px}.crx-st__stats strong{font-size:56px}}' +
     '.crx-st-rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}' +
     '.crx-st-rv.crx-st-in{opacity:1;transform:none}' +
-    '@media(prefers-reduced-motion:reduce){.crx-st__tile img,.crx-st-top,.crx-st__stage img{transition:none}.crx-st-rv{opacity:1;transform:none;transition:none}}';
+    '@media(prefers-reduced-motion:reduce){.crx-st__tile img,.crx-st-top,.crx-st__slide img{transition:none}.crx-st-rv{opacity:1;transform:none;transition:none}}';
 
   if (!document.querySelector('link[href*="family=Barlow"]')) {
     var font = document.createElement("link");
@@ -3622,11 +3639,13 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
   jump.innerHTML = 'Specs, sizes and geometry <span aria-hidden="true">\u2193</span>';
   priceWrap.parentNode.insertBefore(jump, priceWrap.nextSibling);
 
-  /* Colour photo: the name buttons swap it */
+  /* Colour photos slide sideways; the name buttons and a swipe move them */
   var formColour = null;
-  var colourImgs = el.querySelectorAll(".crx-st__stage img"), colourBtns = el.querySelectorAll(".crx-st__names button");
-  function showColour(i) {
-    [].forEach.call(colourImgs, function (im, n) { im.classList.toggle("crx-st__shown", n === i); });
+  var track = el.querySelector(".crx-st__track"), slides = el.querySelectorAll(".crx-st__slide"),
+      colourBtns = el.querySelectorAll(".crx-st__names button");
+  var colourNow = 0, auto = !calm && slides.length > 1, inView = false, hovering = false, moving = null;
+  function mark(i) {
+    [].forEach.call(slides, function (f, n) { f.classList.toggle("crx-st__shown", n === i); });
     [].forEach.call(colourBtns, function (b, n) { b.setAttribute("aria-pressed", n === i); });
     /* Phones: slide the name row so the current colour sits in the middle */
     var row = colourBtns[0] && colourBtns[0].parentNode, b = colourBtns[i];
@@ -3635,34 +3654,43 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
       row.scrollTo({ left: Math.max(0, left), behavior: calm ? "auto" : "smooth" });
     }
   }
-  /* Colours change on their own every few seconds until the customer picks one */
-  var colourNow = 0, auto = !calm && colourImgs.length > 1, inView = false, hovering = false;
-  var colourBox = el.querySelector(".crx-st__colour");
+  function showColour(i) {
+    colourNow = i;
+    mark(i);
+    var f = slides[i];
+    if (!f) return;
+    clearTimeout(moving);
+    moving = setTimeout(function () { moving = null; }, 800);
+    track.scrollTo({ left: f.offsetLeft - (track.clientWidth - f.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+  }
   function stopAuto() { auto = false; }
+  /* When the customer swipes or scrolls the photos, follow the one in the middle */
+  track.addEventListener("scroll", function () {
+    if (moving) return;
+    var mid = track.scrollLeft + track.clientWidth / 2, best = 0, d = 1e9;
+    [].forEach.call(slides, function (f, n) {
+      var x = Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid);
+      if (x < d) { d = x; best = n; }
+    });
+    if (best !== colourNow) { colourNow = best; mark(best); }
+  }, { passive: true });
+  ["pointerdown", "touchstart", "wheel"].forEach(function (ev) { track.addEventListener(ev, stopAuto, { passive: true }); });
+  /* Colours change on their own every few seconds until the customer picks one */
+  var colourBox = el.querySelector(".crx-st__colour");
   setInterval(function () {
-    if (auto && inView && !hovering && !document.hidden) { colourNow = (colourNow + 1) % colourImgs.length; showColour(colourNow); }
+    if (auto && inView && !hovering && !document.hidden) showColour((colourNow + 1) % slides.length);
   }, 3500);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (l) { inView = l[0].isIntersecting; }, { threshold: 0.4 }).observe(colourBox);
   } else inView = true;
-  /* Swipe the photo to change colour */
-  var stage = el.querySelector(".crx-st__stage"), sx = null, sy = 0;
-  stage.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  stage.addEventListener("touchend", function (e) {
-    if (sx === null) return;
-    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    sx = null;
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
-    stopAuto();
-    colourNow = (colourNow + (dx < 0 ? 1 : -1) + colourImgs.length) % colourImgs.length;
-    showColour(colourNow);
-  }, { passive: true });
   colourBox.addEventListener("mouseenter", function () { hovering = true; });
   colourBox.addEventListener("mouseleave", function () { hovering = false; });
   el.querySelector(".crx-st__names").addEventListener("click", function (e) {
     var b = e.target.closest("button");
-    if (b) { stopAuto(); colourNow = +b.getAttribute("data-colour"); showColour(colourNow); }
+    if (b) { stopAuto(); showColour(+b.getAttribute("data-colour")); }
   });
+  /* Start centred on the first colour */
+  requestAnimationFrame(function () { var f = slides[0]; if (f) track.scrollLeft = f.offsetLeft - (track.clientWidth - f.offsetWidth) / 2; });
 
   /* Sections fade up as they come into view */
   var parts = el.querySelectorAll(".crx-st-rv");
