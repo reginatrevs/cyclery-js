@@ -3174,11 +3174,12 @@ function crxInitQuoteForm() {
 
   /* Photo that matches the picked build, wheels and colour */
   var gallery = document.querySelector(".js-thumbslide");
-  var small = form.querySelector(".crx-fq__photo--small"), big = null, wanted = "", photoNote = null;
+  var small = form.querySelector(".crx-fq__photo--small"), big = null, wanted = "", photoNote = null, failed = {};
   function showPhoto() {
     if (!bike.photos) return;
     var pickedColour = optionValue("Colour");
     var start = bike.buildPhotos && bike.buildPhotos[picked("build")];
+    if (start && failed[start]) start = "";
     var src = start ? bike.photos + start + pickedColour.toLowerCase().replace(/ /g, "-") + ".webp" :
       bike.photos + (bike.photoName || ["Colour"]).map(function (k) {
         return (k === "build" || k === "wheels" ? picked(k) : optionValue(k)).toLowerCase().replace(/ /g, "-");
@@ -3209,6 +3210,8 @@ function crxInitQuoteForm() {
         el.alt = [bike.name, pickedColour, byId(bike.builds, picked("build")).label].concat(wheels.length ? byId(wheels, picked("wheels")).label : []).join(", ");
       });
     };
+    /* A missing build photo falls back to the normal colour photo */
+    if (start) img.onerror = function () { if (src === wanted) { failed[start] = 1; wanted = ""; showPhoto(); } };
     img.src = src;
   }
 
@@ -3665,8 +3668,10 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
   }
   function stopAuto() { auto = false; }
   /* When the customer swipes or scrolls the photos, follow the one in the middle */
+  var touched = 0;
   track.addEventListener("scroll", function () {
     if (moving) return;
+    if (Date.now() - touched < 1500) stopAuto(); /* the customer swiped or scrolled sideways */
     var mid = track.scrollLeft + track.clientWidth / 2, best = 0, d = 1e9;
     [].forEach.call(slides, function (f, n) {
       var x = Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid);
@@ -3674,7 +3679,9 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
     });
     if (best !== colourNow) { colourNow = best; mark(best); }
   }, { passive: true });
-  ["pointerdown", "touchstart", "wheel"].forEach(function (ev) { track.addEventListener(ev, stopAuto, { passive: true }); });
+  ["pointerdown", "touchstart"].forEach(function (ev) { track.addEventListener(ev, function () { touched = Date.now(); }, { passive: true }); });
+  /* Scrolling the page past the photos doesn't count, only a sideways trackpad swipe */
+  track.addEventListener("wheel", function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) touched = Date.now(); }, { passive: true });
   /* Colours change on their own every few seconds until the customer picks one */
   var colourBox = el.querySelector(".crx-st__colour");
   setInterval(function () {
@@ -3683,7 +3690,11 @@ function crxQuoteStory(bike, form, priceWrap, esc) {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (l) { inView = l[0].isIntersecting; }, { threshold: 0.4 }).observe(colourBox);
   } else inView = true;
-  colourBox.addEventListener("mouseenter", function () { hovering = true; });
+  /* Pause while the mouse is on the photo in the middle or on the names */
+  el.addEventListener("mouseover", function (e) {
+    var f = e.target.closest(".crx-st__slide, .crx-st__names");
+    hovering = !!f && (f.classList.contains("crx-st__names") || f.classList.contains("crx-st__shown"));
+  });
   colourBox.addEventListener("mouseleave", function () { hovering = false; });
   el.querySelector(".crx-st__names").addEventListener("click", function (e) {
     var b = e.target.closest("button");
