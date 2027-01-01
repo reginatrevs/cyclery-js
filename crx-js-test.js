@@ -3064,7 +3064,7 @@ function crxInitQuoteForm() {
 
   var html =
     '<div class="crx-fq__pick"><h2 class="crx-fq__title">Choose your build</h2>' +
-    '<img class="crx-fq__photo crx-fq__photo--small" alt="" hidden>' +
+    '<div class="crx-fq__smallwrap"><img class="crx-fq__photo crx-fq__photo--small" alt="" hidden><p class="crx-fq__smallnote" hidden></p></div>' +
     group("build", "Build", bike.buildNote, bike.builds.map(function (b, i) {
       return radio("build", b.id, b.label, '<b data-build-price="' + b.id + '"></b>', i === 0);
     }).join(""), "crx-fq__opts--rows") +
@@ -3144,8 +3144,10 @@ function crxInitQuoteForm() {
     '.crx-fq__photowrap{position:sticky;top:24px;background:#fff}' +
     '.crx-fq__photonote{font-size:14px;color:#555;margin:8px 0 0}' +
     '@media(max-width:1023px){.crx-fq__photonote{display:none}}' +
-    '.crx-fq__photo--small{position:sticky;top:0;z-index:5;max-height:30vh;object-fit:contain;padding:8px 0;margin:0 0 12px;border-bottom:1px solid #ccc}' +
-    '@media(min-width:1024px){.crx-fq .crx-fq__photo--small{display:none}}' +
+    '.crx-fq__smallwrap{position:sticky;top:0;z-index:5;background:#fff;margin:0 0 12px;border-bottom:1px solid #ccc}' +
+    '.crx-fq__photo--small{max-height:30vh;object-fit:contain;padding:8px 0}' +
+    '.crx-fq__smallnote{font-size:13px;color:#555;margin:0;padding:0 0 8px;text-align:center}' +
+    '@media(min-width:1024px){.crx-fq .crx-fq__smallwrap{display:none}}' +
     '@media(max-width:1023px){.crx-fq__photowrap{display:none}}' +
     '.crx-fq-hide{display:none!important}';
   document.head.appendChild(style);
@@ -3204,7 +3206,11 @@ function crxInitQuoteForm() {
         gallery.parentNode.insertBefore(wrap, gallery);
         gallery.classList.add("crx-fq-hide");
       }
-      if (photoNote) photoNote.textContent = start && bike.buildPhotoNote && bike.buildPhotoNote[picked("build")] || bike.photoNote;
+      var buildNote = start && bike.buildPhotoNote && bike.buildPhotoNote[picked("build")] || "";
+      if (photoNote) photoNote.textContent = buildNote || bike.photoNote;
+      /* Phones: only the build note (greyed out parts), to keep the sticky photo small */
+      var smallNote = form.querySelector(".crx-fq__smallnote");
+      if (smallNote) { smallNote.textContent = buildNote; smallNote.hidden = !buildNote; }
       [big, small].forEach(function (el) {
         if (!el) return;
         el.src = src; el.hidden = false;
